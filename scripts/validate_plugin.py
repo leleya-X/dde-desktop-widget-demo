@@ -51,13 +51,26 @@ def validate(pkg_dir: Path) -> list:
 
 
 def main():
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "org.example.dtkwidget"
-    errors = validate(target)
-    if errors:
-        for e in errors:
-            print(f"INVALID: {e}", file=sys.stderr)
+    if len(sys.argv) > 1:
+        targets = [Path(sys.argv[1])]
+    else:
+        repo = Path(__file__).resolve().parent.parent
+        targets = [path.parent for path in sorted(repo.glob("*/metadata.json"))]
+        if not targets:
+            print("INVALID: no plugin directories found", file=sys.stderr)
+            sys.exit(1)
+
+    failed = False
+    for target in targets:
+        errors = validate(target)
+        if errors:
+            failed = True
+            for error in errors:
+                print(f"INVALID: {target}: {error}", file=sys.stderr)
+        else:
+            print(f"valid plugin package: {target}")
+    if failed:
         sys.exit(1)
-    print(f"valid plugin package: {target}")
 
 
 if __name__ == "__main__":

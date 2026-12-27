@@ -19,6 +19,8 @@ org.example.dtkwidget/
 - 系统安装路径：`/usr/share/dde-shell/<Id>/`
 - 用户安装路径：`~/.local/share/dde-shell/<Id>/`
 - 包内只放插件文件，可加 `translations/`（dde-shell 会按插件 Id 查找翻译）
+- 一个仓库 / 组件包可以包含多个标准插件目录；本仓库的两个示例是
+  `org.example.dtkwidget`（时钟）和 `org.example.dtkcontrols`（控件演示）
 - 可选 `settings.json` 使用 DTK DSettings JSON（根 `groups` 数组）。管理器编辑模式
   的“配置<组件名>”使用 `DSettingsDialog` 渲染它，并把值保存到实例的 `config`
   对象中；QML 从实例状态文件读取
@@ -32,23 +34,23 @@ org.example.dtkwidget/
 
 ## 2. 可分发压缩包
 
-执行 `./scripts/build-dist.sh` 后在 `dist/` 生成：
+执行 `./scripts/build-dist.sh` 会先校验仓库中的每个插件，再在 `dist/` 为每个插件生成
+一份安装包：
 
 | 文件 | 说明 |
 |---|---|
-| `org.example.dtkwidget-1.0.0.tar.gz` | 可安装插件包（tar.gz） |
-| `org.example.dtkwidget-1.0.0.zip` | 同内容 zip |
-| `dde-desktop-widget-demo-1.0.0.tar.gz` | 源码发布包 |
-| `SHA256SUMS` | 上述文件的 SHA-256 校验和 |
+| `org.example.dtkwidget-1.0.0.tar.gz` / `.zip` | 时钟插件包（含 README、HELP、安装脚本） |
+| `org.example.dtkcontrols-1.0.0.tar.gz` / `.zip` | 控件演示插件包 |
+| `dde-desktop-widget-demo-1.0.0.tar.gz` | 源码发布包（包含两个示例插件） |
+| `SHA256SUMS` | 上述所有压缩包的 SHA-256 校验和 |
 
-可安装插件包内容：
+单个可安装插件包内容（以 `<插件Id>` 表示，目录内只包含该插件）：
 
 ```
-org.example.dtkwidget-1.0.0/
-├── org.example.dtkwidget/
+<插件Id>-1.0.0/
+├── <插件Id>/
 │   ├── metadata.json
-│   ├── preview.png
-│   ├── settings.json
+│   ├── preview.png          # 可选的预览图；时钟还包含 settings.json
 │   └── main.qml
 ├── install.sh
 ├── uninstall.sh
@@ -57,20 +59,33 @@ org.example.dtkwidget-1.0.0/
 └── LICENSE
 ```
 
+`install.sh` / `uninstall.sh` 默认操作包内发现的全部插件目录，也接受一个插件 Id 作为
+参数只操作其中一个；单个插件包内自然只有一个插件。
+
 ## 3. 使用方式
 
 ```bash
-tar -xzf org.example.dtkwidget-1.0.0.tar.gz
-cd org.example.dtkwidget-1.0.0
+tar -xzf org.example.dtkcontrols-1.0.0.tar.gz
+cd org.example.dtkcontrols-1.0.0
 ./install.sh          # 安装到 ~/.local/share/dde-shell；实例由 dde-plugin-manager 创建
 ./uninstall.sh        # 卸载
 ./install.sh --help   # 查看用户操作与插件构建帮助（完整内容见 HELP.md）
 # 系统级安装/卸载（需要 root）：./install.sh --system / ./uninstall.sh --system
 ```
 
+如果当前目录是源码树，`./scripts/install.sh` 会安装树内所有示例插件；也可以只安装
+一个：
+
+```bash
+./scripts/install.sh
+./scripts/install.sh org.example.dtkcontrols
+./scripts/uninstall.sh
+```
+
 也可以不手动解包：在 `dde-plugin-manager` 里点击“新插件”，选择
 `org.example.dtkwidget-<version>.tar.gz`、`.zip` 或已解包插件的 `metadata.json`，
-管理器会校验并安装到 `~/.local/share/dde-shell/org.example.dtkwidget/`。
+管理器会校验并安装到 `~/.local/share/dde-shell/<插件Id>/`。时钟和控件演示是两个
+独立的插件包，可分别安装，安装后管理器各显示一张卡片。
 
 ### 组件包
 

@@ -1,0 +1,17 @@
+{
+    "Plugin": {
+        "Version": "1.0",
+        "Id": "org.example.dtkcontrols",
+        "Url": "main.qml",
+        "ContainmentType": "Panel",
+        "Category": "DesktopWidget",
+        "Visibility": "Public",
+        "Name": "控件演示",
+        "Description": "演示亮暗模式开关、可展开面板和演示选项",
+        "Width": 360,
+        "Height": 320,
+        "MinWidth": 320,
+        "MinHeight": 300,
+        "Preview": "preview.png"
+    }
+}
