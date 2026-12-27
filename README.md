@@ -16,7 +16,9 @@
   描述，值保存在实例状态文件的 `config` 中
 - 可由管理器创建多个彼此独立的实例；每个实例的位置由宿主
   （`dde-plugin-manager`）通过独立状态文件下发，QML 只读取并应用，
-  自身不包含编辑模式/拖动逻辑
+  自身不包含编辑模式/拖动/缩放逻辑
+- 编辑模式下可由宿主拖动四边/四角调整实例大小；QML 从状态文件读取
+  `width`/`height` 并应用到窗口
 
 ## 宿主位置协议（支持多实例）
 
@@ -24,8 +26,8 @@
   `~/.config/dde-plugin-manager/instances/<uuid>.json`。
 - 管理器启动每个实例时传入普通位置参数：
   `dde-shell -p org.example.dtkwidget dde-plugin-manager-instance=file:///.../<uuid>.json`。
-  QML 从 `Qt.application.arguments` 中取出该 URL，每 30 ms 读取其中的 `x`/`y`/`config`
-  （中心，逻辑像素）并应用。**没有该参数时窗口保持隐藏且不读取任何文件**——实例
+  QML 从 `Qt.application.arguments` 中取出该 URL，每 30 ms 读取其中的
+  `x`/`y`/`width`/`height`/`config`（中心与尺寸，逻辑像素）并应用。**没有该参数时窗口保持隐藏且不读取任何文件**——实例
   只能由管理器创建。旧版单实例 `placement.json` 仍会在管理器首次启动时迁移为实例
   状态文件并改名为 `placement.json.migrated`。
 - 状态文件由管理器原子更新，包含 `id`、`pluginId`、`x`、`y`、`width`、`height`
@@ -37,7 +39,9 @@
   管理器（旧版 demo 曾因此出现一个不受管理器控制、且因缺环境变量反复报
   XMLHttpRequest 警告的实例）。管理器扫描插件类型不依赖 `Category`。
 - `metadata.json` 的 `Plugin.Width` / `Plugin.Height` 声明小组件默认尺寸（300×128），
-  供管理器编辑模式做外框与命中检测（QML 自身仍用 `width`/`height` 定义真实尺寸）。
+  作为新实例的初始尺寸；编辑模式随后使用实例状态文件里的 `width`/`height`。
+  可选的 `Plugin.MinWidth` / `Plugin.MinHeight` 声明缩放最小尺寸；未声明时管理器
+  按默认宽高的一半兜底。
 - 可选的 `settings.json` 使用 DTK DSettings JSON；管理器用 DTK `DSettingsDialog`
   生成设置界面，并把选项值按分组写入实例状态文件的 `config` 对象，例如
   `config.clock.display.showSeconds` / `config.clock.appearance.windowRadius`。

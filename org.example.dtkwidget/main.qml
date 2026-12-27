@@ -57,9 +57,19 @@ Window {
             xhr.send()
             if (xhr.status === 200) {
                 var p = JSON.parse(xhr.responseText)
+                var w = root.width
+                var h = root.height
+                if (typeof p.width === "number" && p.width > 0)
+                    w = Math.round(p.width)
+                if (typeof p.height === "number" && p.height > 0)
+                    h = Math.round(p.height)
+                if (w !== root.width)
+                    root.width = w
+                if (h !== root.height)
+                    root.height = h
                 if (typeof p.x === "number" && typeof p.y === "number") {
-                    var nx = Math.max(0, Math.round(p.x - width / 2))
-                    var ny = Math.max(0, Math.round(p.y - height / 2))
+                    var nx = Math.max(0, Math.round(p.x - w / 2))
+                    var ny = Math.max(0, Math.round(p.y - h / 2))
                     if (nx !== posX) posX = nx
                     if (ny !== posY) posY = ny
                 }

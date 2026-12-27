@@ -4,7 +4,8 @@
 
 ```
 org.example.dtkwidget/
-├── metadata.json    # Plugin: Version / Id / Url / ContainmentType / Category / Visibility
+├── metadata.json    # Plugin: Version / Id / Url / ContainmentType / Category / Visibility /
+│                    #         Width / Height / MinWidth / MinHeight
 ├── settings.json    # 可选：DTK DSettings 配置描述（管理器生成标准设置界面）
 └── main.qml         # 入口 QML（import org.deepin.ds 1.0）
 ```
@@ -21,6 +22,9 @@ org.example.dtkwidget/
   的“配置<组件名>”使用 `DSettingsDialog` 渲染它，并把值保存到实例的 `config`
   对象中；QML 从实例状态文件读取
 - 由 `scripts/validate_plugin.py` 在打包前校验上述约定
+- 如果希望组件支持编辑模式缩放，QML 需要读取实例状态文件里的 `width`/`height`
+  并设置窗口大小；`metadata.json` 的 `Width`/`Height` 是新实例默认尺寸，
+  可选 `MinWidth`/`MinHeight` 是缩放最小尺寸（缺省为默认尺寸的一半）
 
 ## 2. 可分发压缩包
 
@@ -39,6 +43,7 @@ org.example.dtkwidget/
 org.example.dtkwidget-1.0.0/
 ├── org.example.dtkwidget/
 │   ├── metadata.json
+│   ├── settings.json
 │   └── main.qml
 ├── install.sh
 ├── uninstall.sh

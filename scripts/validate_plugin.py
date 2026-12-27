@@ -23,6 +23,10 @@ def validate(pkg_dir: Path) -> list:
         errors.append(f"Id '{plugin['Id']}' != directory name '{pkg_dir.name}'")
     if plugin.get("Url") and not (pkg_dir / plugin["Url"]).is_file():
         errors.append(f"Url file not found: {plugin['Url']}")
+    for key in ("MinWidth", "MinHeight"):
+        value = plugin.get(key)
+        if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value <= 0):
+            errors.append(f"metadata.json Plugin.{key} must be a positive integer")
     for qml in pkg_dir.glob("*.qml"):
         if "org.deepin.ds" not in qml.read_text(encoding="utf-8", errors="ignore"):
             errors.append(f"{qml.name}: missing 'import org.deepin.ds 1.0'")

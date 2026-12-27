@@ -9,6 +9,8 @@
         "Name": "时钟",
         "Description": "显示当前时间与日期，可拖动到桌面任意位置",
         "Width": 300,
-        "Height": 128
+        "Height": 128,
+        "MinWidth": 260,
+        "MinHeight": 96
     }
 }
