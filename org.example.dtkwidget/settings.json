@@ -1,0 +1,56 @@
+{
+    "groups": [
+        {
+            "key": "clock",
+            "name": "时钟",
+            "groups": [
+                {
+                    "key": "display",
+                    "name": "显示",
+                    "options": [
+                        {
+                            "key": "showDate",
+                            "name": "显示日期",
+                            "type": "switchbutton",
+                            "default": true
+                        },
+                        {
+                            "key": "showSeconds",
+                            "name": "显示秒",
+                            "type": "switchbutton",
+                            "default": true
+                        },
+                        {
+                            "key": "hourFormat",
+                            "name": "时间格式",
+                            "type": "combobox",
+                            "default": 0,
+                            "items": ["24 小时制", "12 小时制"]
+                        },
+                        {
+                            "key": "dateFormat",
+                            "name": "日期格式",
+                            "type": "lineedit",
+                            "default": "M月d日",
+                            "text": "Qt 日期格式"
+                        }
+                    ]
+                },
+                {
+                    "key": "appearance",
+                    "name": "外观",
+                    "options": [
+                        {
+                            "key": "windowRadius",
+                            "name": "窗口圆角",
+                            "type": "slider",
+                            "min": 0,
+                            "max": 36,
+                            "default": 18
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

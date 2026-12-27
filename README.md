@@ -11,6 +11,9 @@
 - DTK 视觉：`D.DWindow`（圆角/阴影/边框/模糊）、`D.StyledBehindWindowBlur`、
   `D.DTK.palette`、`D.DTK.fontManager.t2/t7/t9`
 - 跟随系统深浅色主题
+- 每个实例可独立设置（编辑器中的“配置时钟”）：显示日期/秒、12/24 小时制、
+  日期格式、窗口圆角；设置由 `settings.json`（DTK DSettings JSON）
+  描述，值保存在实例状态文件的 `config` 中
 - 可由管理器创建多个彼此独立的实例；每个实例的位置由宿主
   （`dde-plugin-manager`）通过独立状态文件下发，QML 只读取并应用，
   自身不包含编辑模式/拖动逻辑
@@ -21,7 +24,7 @@
   `~/.config/dde-plugin-manager/instances/<uuid>.json`。
 - 管理器启动每个实例时传入普通位置参数：
   `dde-shell -p org.example.dtkwidget dde-plugin-manager-instance=file:///.../<uuid>.json`。
-  QML 从 `Qt.application.arguments` 中取出该 URL，每 30 ms 读取其中的 `x`/`y`
+  QML 从 `Qt.application.arguments` 中取出该 URL，每 30 ms 读取其中的 `x`/`y`/`config`
   （中心，逻辑像素）并应用。**没有该参数时窗口保持隐藏且不读取任何文件**——实例
   只能由管理器创建。旧版单实例 `placement.json` 仍会在管理器首次启动时迁移为实例
   状态文件并改名为 `placement.json.migrated`。
@@ -35,6 +38,9 @@
   XMLHttpRequest 警告的实例）。管理器扫描插件类型不依赖 `Category`。
 - `metadata.json` 的 `Plugin.Width` / `Plugin.Height` 声明小组件默认尺寸（300×128），
   供管理器编辑模式做外框与命中检测（QML 自身仍用 `width`/`height` 定义真实尺寸）。
+- 可选的 `settings.json` 使用 DTK DSettings JSON；管理器用 DTK `DSettingsDialog`
+  生成设置界面，并把选项值按分组写入实例状态文件的 `config` 对象，例如
+  `config.clock.display.showSeconds` / `config.clock.appearance.windowRadius`。
 - 编辑模式、拖动、输入捕获全部在 `dde-plugin-manager` 里完成（对应 KDE Plasma 中由
   plasmashell 管理 applet 位置的分工），本 demo 只作为被宿主摆放的 applet。
 
@@ -45,6 +51,7 @@
 ├── VERSION               # 发布版本号（打包脚本读取）
 ├── org.example.dtkwidget/
 │   ├── metadata.json     # ContainmentType: Panel
+│   ├── settings.json     # DTK DSettings 配置描述（可选）
 │   └── main.qml          # 小组件 QML
 ├── packaging/
 │   ├── install.sh        # 标准安装脚本（用户级/--system）

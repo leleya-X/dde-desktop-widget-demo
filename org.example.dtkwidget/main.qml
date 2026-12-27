@@ -20,6 +20,13 @@ Window {
     property date now: new Date()
     readonly property var weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
 
+    // 标准组件设置（由管理器读取同目录 settings.json 后写入实例状态文件的 config 字段）
+    property bool showDate: true
+    property bool showSeconds: true
+    property int hourFormat: 0 // 0 = 24 小时制，1 = 12 小时制
+    property string dateFormat: "M月d日"
+    property int windowRadius: 18
+
     // 宿主（管理器）以位置参数为本实例传入独立状态文件：
     //   dde-plugin-manager-instance=file:///.../<instance>.json
     // 多实例时每个实例一个文件。没有这个参数时保持隐藏、不读取任何文件——
@@ -56,13 +63,30 @@ Window {
                     if (nx !== posX) posX = nx
                     if (ny !== posY) posY = ny
                 }
+                var clockConfig = p.config && p.config.clock ? p.config.clock : null
+                if (clockConfig && clockConfig.display) {
+                    var display = clockConfig.display
+                    if (typeof display.showDate === "boolean")
+                        root.showDate = display.showDate
+                    if (typeof display.showSeconds === "boolean")
+                        root.showSeconds = display.showSeconds
+                    if (typeof display.hourFormat === "number")
+                        root.hourFormat = display.hourFormat
+                    if (typeof display.dateFormat === "string")
+                        root.dateFormat = display.dateFormat
+                }
+                if (clockConfig && clockConfig.appearance) {
+                    var appearance = clockConfig.appearance
+                    if (typeof appearance.windowRadius === "number")
+                        root.windowRadius = appearance.windowRadius
+                }
             }
         } catch (e) { }
     }
 
     // ---- DTK 桌面小组件外观（HIG/行云：大圆角、轻阴影、毛玻璃） ----
     D.DWindow.enabled: true
-    D.DWindow.windowRadius: 18
+    D.DWindow.windowRadius: root.windowRadius
     D.DWindow.enableBlurWindow: true
     D.DWindow.shadowOffset: Qt.point(0, 6)
     D.DWindow.shadowColor: Qt.rgba(0, 0, 0, isDark ? 0.30 : 0.12)
@@ -110,13 +134,14 @@ Window {
         spacing: 16
 
         D.Label {
-            text: Qt.formatTime(root.now, "HH:mm")
+            text: Qt.formatTime(root.now, root.hourFormat === 1 ? "hh:mm AP" : "HH:mm")
             font: D.DTK.fontManager.t2
             color: D.DTK.palette.windowText
             Layout.alignment: Qt.AlignVCenter
         }
 
         Rectangle {
+            visible: root.showDate || root.showSeconds
             Layout.preferredWidth: 1
             Layout.preferredHeight: 52
             Layout.alignment: Qt.AlignVCenter
@@ -125,18 +150,21 @@ Window {
         }
 
         ColumnLayout {
+            visible: root.showDate || root.showSeconds
             Layout.fillWidth: true
             Layout.alignment: Qt.AlignVCenter
             spacing: 2
 
             D.Label {
-                text: Qt.formatDate(root.now, "M月d日") + " " + root.weekdays[root.now.getDay()]
+                visible: root.showDate
+                text: Qt.formatDate(root.now, root.dateFormat) + " " + root.weekdays[root.now.getDay()]
                 font: D.DTK.fontManager.t7
                 color: D.DTK.palette.windowText
                 Layout.fillWidth: true
             }
             D.Label {
-                text: Qt.formatTime(root.now, "HH:mm:ss")
+                visible: root.showSeconds
+                text: Qt.formatTime(root.now, root.hourFormat === 1 ? "hh:mm:ss AP" : "HH:mm:ss")
                 font: D.DTK.fontManager.t9
                 color: D.DTK.palette.windowText
                 opacity: 0.6

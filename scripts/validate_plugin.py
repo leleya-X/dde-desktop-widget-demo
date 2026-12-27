@@ -28,6 +28,15 @@ def validate(pkg_dir: Path) -> list:
             errors.append(f"{qml.name}: missing 'import org.deepin.ds 1.0'")
     if (pkg_dir / "applets.json").exists():
         errors.append("unexpected generated applets.json in plugin package")
+    settings_file = pkg_dir / "settings.json"
+    if settings_file.is_file():
+        try:
+            groups = json.loads(settings_file.read_text(encoding="utf-8")).get("groups")
+        except (OSError, ValueError) as exc:
+            errors.append(f"invalid settings.json: {exc}")
+        else:
+            if not isinstance(groups, list) or not groups:
+                errors.append("settings.json must contain a non-empty 'groups' array")
     return errors
 
 
