@@ -6,7 +6,7 @@
 org.example.dtkwidget/
 ├── metadata.json    # Plugin: Version / Id / Url / ContainmentType / Category / Visibility /
 │                    #         Width / Height / MinWidth / MinHeight / Preview
-├── preview.png      # 可选：插件管理器卡片预览图（默认也会查找 preview.*）
+├── preview.png      # 可选：小组件管理器卡片预览图（默认也会查找 preview.*）
 ├── settings.json    # 可选：DTK DSettings 配置描述（管理器生成标准设置界面）
 └── main.qml         # 入口 QML（import org.deepin.ds 1.0）
 ```

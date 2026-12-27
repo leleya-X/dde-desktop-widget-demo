@@ -71,7 +71,7 @@
   生成设置界面，并把选项值按分组写入实例状态文件的 `config` 对象，例如
   `config.clock.display.showSeconds` / `config.clock.appearance.windowRadius`。
 - 可选的 `Preview` 指向插件包内的预览图（默认也会查找 `preview.png`、`preview.jpg`、
-  `preview.jpeg`、`preview.webp`、`preview.svg`），用于插件管理器卡片。
+  `preview.jpeg`、`preview.webp`、`preview.svg`），用于小组件管理器卡片。
 - 层级与输入：
   - 时钟是展示型组件，使用 `Qt.WindowTransparentForInput` + `LayerBackground`，点击穿透。
   - 控件演示是交互型组件，去掉 `WindowTransparentForInput`，使用 `LayerButtom`
