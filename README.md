@@ -19,8 +19,10 @@
 - `placement.json`：`{"x": <中心x>, "y": <中心y>}`（逻辑像素）。文件不存在或没有
   `x`/`y` 时保持缺省的左下角位置（left 40 / bottom 96）。
 - QML 每 30 ms 重新读取该文件以应用宿主写入的新位置（管理器编辑拖动时使用）。
-- 读取文件依赖 `QML_XHR_ALLOW_FILE_READ=1`：`packaging/install.sh` 生成的自启动
-  条目与 `scripts/run-demo.sh` 已带上；由管理器 `dde-shell -p <id>` 拉起时也会设置。
+- 读取文件依赖 `QML_XHR_ALLOW_FILE_READ=1`：`scripts/run-demo.sh` 已带上；
+  由管理器 `dde-shell -p <id>` 拉起时也会设置。安装时若已有
+  `dde-plugin-manager`，则由它在登录后按 `placement.json` 拉起小组件（不再写插件
+  自启动，避免双实例）；未安装管理器时 `packaging/install.sh` 才写带该变量的自启动。
 - `metadata.json` 的 `Plugin.Width` / `Plugin.Height` 声明小组件默认尺寸（300×128），
   供管理器编辑模式做外框与命中检测（QML 自身仍用 `width`/`height` 定义真实尺寸）。
 - 编辑模式、拖动、输入捕获全部在 `dde-plugin-manager` 里完成（对应 KDE Plasma 中由
@@ -55,7 +57,7 @@
 # 需要 Deepin 27（dde-shell 6.x / treeland）+ DTK6 运行时，无需编译
 ./scripts/run-demo.sh
 
-# 可选：安装到用户级目录并自启动
+# 可选：安装到用户级目录（有管理器时由管理器管理自启动）
 ./scripts/install.sh
 
 # 构建可分发压缩包（输出到 dist/，含 tar.gz/zip 与 SHA256SUMS）

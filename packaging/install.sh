@@ -41,8 +41,14 @@ if [ -n "$SAVED_PLACEMENT" ]; then
     rm -f "$SAVED_PLACEMENT"
 fi
 
-mkdir -p "$AUTOSTART_DIR"
-cat > "$AUTOSTART" <<EOF
+# 已安装 dde-plugin-manager 时由它按 placement.json 拉起已放置的小组件（宿主生命周期），
+# 这里不再写插件自启动，避免登录后同时起两个实例；单独使用本 demo 时才写自启动。
+if [ -x /usr/bin/dde-plugin-manager ]; then
+    rm -f "$AUTOSTART"
+    echo "autostart: handled by dde-plugin-manager"
+else
+    mkdir -p "$AUTOSTART_DIR"
+    cat > "$AUTOSTART" <<EOF
 [Desktop Entry]
 Type=Application
 Name=DTK Desktop Widget Demo
@@ -51,7 +57,8 @@ Exec=env QML_XHR_ALLOW_FILE_READ=1 /usr/bin/dde-shell -p $ID
 OnlyShowIn=DDE;
 X-GNOME-Autostart-enabled=true
 EOF
+    echo "autostart: $AUTOSTART"
+fi
 
 echo "installed plugin: $DEST"
-echo "autostart: $AUTOSTART"
 echo "run now: /usr/bin/dde-shell -p $ID"
