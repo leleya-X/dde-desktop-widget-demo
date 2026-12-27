@@ -4,7 +4,7 @@
         "Id": "org.example.dtkwidget",
         "Url": "main.qml",
         "ContainmentType": "Panel",
-        "Category": "DDE",
+        "Category": "DesktopWidget",
         "Visibility": "Public",
         "Name": "时钟",
         "Description": "显示当前时间与日期，可拖动到桌面任意位置",

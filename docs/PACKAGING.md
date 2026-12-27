@@ -10,7 +10,9 @@ org.example.dtkwidget/
 
 约定：
 - 目录名必须与 `metadata.json` 的 `Plugin.Id` 一致
-- 面板型插件：`ContainmentType: "Panel"`、`Category: "DDE"`、`Visibility: "Public"`
+- 桌面小组件插件：`ContainmentType: "Panel"`、`Category: "DesktopWidget"`、
+  `Visibility: "Public"`。**不要用 `Category: "DDE"`**：dde-shell 的 `-C DDE`
+  服务会把它当系统 applet 自动加载，绕过 dde-plugin-manager 的实例生命周期。
 - 系统安装路径：`/usr/share/dde-shell/<Id>/`
 - 用户安装路径：`~/.local/share/dde-shell/<Id>/`
 - 包内只放插件文件，可加 `translations/`（dde-shell 会按插件 Id 查找翻译）
@@ -45,13 +47,16 @@ org.example.dtkwidget-1.0.0/
 ```bash
 tar -xzf org.example.dtkwidget-1.0.0.tar.gz
 cd org.example.dtkwidget-1.0.0
-./install.sh          # 安装到 ~/.local/share/dde-shell（已装管理器时由管理器负责自启动）
+./install.sh          # 安装到 ~/.local/share/dde-shell；实例由 dde-plugin-manager 创建
 ./uninstall.sh        # 卸载
 # 系统级安装/卸载（需要 root）：./install.sh --system / ./uninstall.sh --system
 ```
 
-安装到用户目录后，dde-shell 会自动扫描 `~/.local/share/dde-shell/<Id>/`，
-可用 `dde-shell --list` 确认，`dde-shell -p org.example.dtkwidget` 启动。
+安装到用户目录后，dde-shell 会自动扫描 `~/.local/share/dde-shell/<Id>/`。插件不会
+自己显示：所有实例必须由 `dde-plugin-manager` 创建（打开管理器，把卡片拖到桌面）。
+直接 `dde-shell -p org.example.dtkwidget` 时插件缺少管理器实例参数，会保持隐藏。
+metadata 的 `Category` 不能是 `DDE`，否则 `dde-shell -C DDE` 会把它当作系统 applet
+自动加载（当前使用 `DesktopWidget`）。
 
 ## 4. 版本管理
 

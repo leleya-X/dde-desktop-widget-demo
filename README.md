@@ -22,15 +22,17 @@
 - 管理器启动每个实例时传入普通位置参数：
   `dde-shell -p org.example.dtkwidget dde-plugin-manager-instance=file:///.../<uuid>.json`。
   QML 从 `Qt.application.arguments` 中取出该 URL，每 30 ms 读取其中的 `x`/`y`
-  （中心，逻辑像素）并应用；没有该参数时（单独运行 demo）退回插件目录的
-  `placement.json`。旧版单实例 `placement.json` 会在管理器首次启动时被迁移并改名为
-  `placement.json.migrated`。
+  （中心，逻辑像素）并应用。**没有该参数时窗口保持隐藏且不读取任何文件**——实例
+  只能由管理器创建。旧版单实例 `placement.json` 仍会在管理器首次启动时迁移为实例
+  状态文件并改名为 `placement.json.migrated`。
 - 状态文件由管理器原子更新，包含 `id`、`pluginId`、`x`、`y`、`width`、`height`
   以及预留给按实例配置的 `config`；实例之间互不影响。
-- 读取状态文件依赖 `QML_XHR_ALLOW_FILE_READ=1`：管理器启动插件时会设置；
-  `scripts/run-demo.sh` 已带上。安装时若已有 `dde-plugin-manager`，则由它按实例
-  状态拉起所有已创建实例（不再写插件自启动，避免双实例）；未安装管理器时
-  `packaging/install.sh` 才写带该变量的自启动。
+- 读取状态文件依赖 `QML_XHR_ALLOW_FILE_READ=1`，由管理器启动插件时设置。
+  安装脚本不再写插件自启动；所有实例由管理器按状态文件拉起。
+- `metadata.json` 的 `Category` 使用 `DesktopWidget`，不能用 `DDE`：dde-shell 的
+  `-C DDE` 服务会把 `Category: DDE` 的第三方插件当作系统 applet 自动加载，绕过
+  管理器（旧版 demo 曾因此出现一个不受管理器控制、且因缺环境变量反复报
+  XMLHttpRequest 警告的实例）。管理器扫描插件类型不依赖 `Category`。
 - `metadata.json` 的 `Plugin.Width` / `Plugin.Height` 声明小组件默认尺寸（300×128），
   供管理器编辑模式做外框与命中检测（QML 自身仍用 `width`/`height` 定义真实尺寸）。
 - 编辑模式、拖动、输入捕获全部在 `dde-plugin-manager` 里完成（对应 KDE Plasma 中由
@@ -48,7 +50,7 @@
 │   ├── install.sh        # 标准安装脚本（用户级/--system）
 │   └── uninstall.sh      # 标准卸载脚本
 ├── scripts/
-│   ├── run-demo.sh       # 开发期直接运行
+│   ├── run-demo.sh       # 已废弃：现在提示用管理器创建实例
 │   ├── install.sh        # 委托 packaging/install.sh
 │   ├── uninstall.sh      # 委托 packaging/uninstall.sh
 │   ├── validate_plugin.py# 插件包规范校验
@@ -62,22 +64,16 @@
 ## 快速开始
 
 ```bash
-# 需要 Deepin 27（dde-shell 6.x / treeland）+ DTK6 运行时，无需编译
-./scripts/run-demo.sh
-
-# 可选：安装到用户级目录（有管理器时由管理器管理自启动）
+# 需要 Deepin 27（dde-shell 6.x / treeland）+ DTK6 运行时 + dde-plugin-manager，无需编译
 ./scripts/install.sh
+
+# 实例只由 dde-plugin-manager 创建：打开管理器，把“时钟”卡片拖到桌面
 
 # 构建可分发压缩包（输出到 dist/，含 tar.gz/zip 与 SHA256SUMS）
 ./scripts/build-dist.sh
 ```
 
-开发期也可以不安装，直接用环境变量指定包路径：
-
-```bash
-DDE_SHELL_PLUGIN_PATH="$PWD" DDE_SHELL_PACKAGE_PATH="$PWD" \
-  /usr/bin/dde-shell -p org.example.dtkwidget
-```
+直接运行 `dde-shell -p org.example.dtkwidget` 时没有管理器实例参数，插件会保持隐藏。
 
 卸载：
 
@@ -90,7 +86,8 @@ rm -rf ~/.local/share/dde-shell/org.example.dtkwidget \
 
 | 需求 | 实现 |
 |---|---|
-| 宿主/进程入口 | `metadata.json`（`ContainmentType: Panel`, `Category: DDE`）+ `dde-shell -p org.example.dtkwidget` |
+| 宿主/进程入口 | 管理器用 `dde-shell -p org.example.dtkwidget dde-plugin-manager-instance=...` 启动每个实例 |
+| 实例显示条件 | 只有 `Qt.application.arguments` 带管理器实例参数时才 `visible`；否则隐藏并不读文件 |
 | 桌面层定位 | `DLayerShellWindow.anchors: AnchorBottom \| AnchorLeft`、`layer: LayerBackground`、`margins: 96/40` |
 | 不抢焦点/点击穿透 | `Qt.WindowTransparentForInput \| Qt.WindowDoesNotAcceptFocus`、`KeyboardInteractivityNone` |
 | DTK 外观 | `D.DWindow.enabled/windowRadius/enableBlurWindow/shadowOffset/borderColor` |
@@ -101,7 +98,7 @@ rm -rf ~/.local/share/dde-shell/org.example.dtkwidget \
 ## 已知限制
 
 - 位于桌面背景层，会被普通应用窗口遮挡（符合桌面小组件预期）
-- 位置由管理器的实例状态文件下发；没有管理器时停在缺省左下角
+- 实例只由 `dde-plugin-manager` 创建/启动；没有管理器时不会显示
 - 若要让小组件接收点击，需去掉 `Qt.WindowTransparentForInput` 并按需调整
   `keyboardInteractivity`
 - 依赖 dde-shell 非公开 QML API（`org.deepin.ds`），升级需回归测试

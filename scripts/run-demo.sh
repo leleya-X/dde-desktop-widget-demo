@@ -1,7 +1,5 @@
-#!/bin/bash
-# 开发期直接运行桌面 DTK 小组件 Demo（不安装到用户目录）
-set -e
-REPO="$(cd "$(dirname "$0")/.." && pwd)"
-exec env DDE_SHELL_PLUGIN_PATH="$REPO" DDE_SHELL_PACKAGE_PATH="$REPO" \
-    QML_XHR_ALLOW_FILE_READ=1 \
-    /usr/bin/dde-shell -p org.example.dtkwidget
+#!/bin/sh
+# 桌面小组件实例现在只由 dde-plugin-manager 创建。
+# 直接 dde-shell -p 启动时插件没有管理器实例参数，会保持隐藏（避免出现不受
+# 管理器控制的窗口）。请通过管理器把卡片拖到桌面。
+echo "请在 dde-plugin-manager 中把“时钟”卡片拖到桌面（或通过其 AddInstance D-Bus 方法创建实例）。"

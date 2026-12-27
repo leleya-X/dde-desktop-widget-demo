@@ -11,7 +11,6 @@ import org.deepin.dtk 1.0 as D
 
 Window {
     id: root
-    visible: true
     width: 300
     height: 128
     color: "transparent"
@@ -23,23 +22,28 @@ Window {
 
     // 宿主（管理器）以位置参数为本实例传入独立状态文件：
     //   dde-plugin-manager-instance=file:///.../<instance>.json
-    // 多实例时每个实例一个文件；单独运行 demo 时没有参数，退回插件目录的 placement.json。
-    // 位置由宿主写入，这里只负责读取并应用，不负责编辑模式/拖动——
-    // 与 KDE Plasma 中 applet 只声明内容、由 plasmashell 管理位置的分工一致。
+    // 多实例时每个实例一个文件。没有这个参数时保持隐藏、不读取任何文件——
+    // 实例只能由 dde-plugin-manager 创建；这也避免 DDE 的 -C DDE 服务把插件
+    // 当作系统 applet 自动加载成一个不受管理器控制的窗口。
+    // 位置由宿主写入，这里只负责读取并应用，不负责编辑模式/拖动。
+    readonly property string instancePrefix: "dde-plugin-manager-instance="
     readonly property string stateUrl: {
         var args = Qt.application.arguments
-        var prefix = "dde-plugin-manager-instance="
         for (var i = 0; i < args.length; ++i) {
-            if (args[i].indexOf(prefix) === 0)
-                return args[i].substring(prefix.length)
+            if (args[i].indexOf(instancePrefix) === 0)
+                return args[i].substring(instancePrefix.length)
         }
-        return Qt.resolvedUrl("placement.json")
+        return ""
     }
+    readonly property bool managerManaged: stateUrl.length > 0
+    visible: managerManaged
     property real posX: -1
     property real posY: -1
     readonly property bool hasPlacement: posX >= 0 && posY >= 0
 
     function loadPlacement() {
+        if (stateUrl.length === 0)
+            return
         var xhr = new XMLHttpRequest()
         try {
             xhr.open("GET", root.stateUrl, false)
@@ -76,7 +80,7 @@ Window {
 
     Timer {
         interval: 1000
-        running: true
+        running: root.managerManaged
         repeat: true
         onTriggered: root.now = new Date()
     }
@@ -84,12 +88,15 @@ Window {
     // 跟随宿主写入的位置（管理器编辑拖动时实时更新）
     Timer {
         interval: 30
-        running: true
+        running: root.managerManaged
         repeat: true
         onTriggered: root.loadPlacement()
     }
 
-    Component.onCompleted: loadPlacement()
+    Component.onCompleted: {
+        if (root.managerManaged)
+            loadPlacement()
+    }
 
     D.StyledBehindWindowBlur {
         control: parent

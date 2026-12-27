@@ -41,24 +41,10 @@ if [ -n "$SAVED_PLACEMENT" ]; then
     rm -f "$SAVED_PLACEMENT"
 fi
 
-# 已安装 dde-plugin-manager 时由它按 placement.json 拉起已放置的小组件（宿主生命周期），
-# 这里不再写插件自启动，避免登录后同时起两个实例；单独使用本 demo 时才写自启动。
-if [ -x /usr/bin/dde-plugin-manager ]; then
-    rm -f "$AUTOSTART"
-    echo "autostart: handled by dde-plugin-manager"
-else
-    mkdir -p "$AUTOSTART_DIR"
-    cat > "$AUTOSTART" <<EOF
-[Desktop Entry]
-Type=Application
-Name=DTK Desktop Widget Demo
-Name[zh_CN]=DTK 桌面小组件 Demo
-Exec=env QML_XHR_ALLOW_FILE_READ=1 /usr/bin/dde-shell -p $ID
-OnlyShowIn=DDE;
-X-GNOME-Autostart-enabled=true
-EOF
-    echo "autostart: $AUTOSTART"
-fi
+# 桌面小组件的所有实例只由 dde-plugin-manager 创建/启动；插件不写自启动。
+# 这里顺便清掉旧版本留下的插件自启动条目，避免绕过管理器再起实例。
+rm -f "$AUTOSTART"
+echo "autostart: handled by dde-plugin-manager"
 
 echo "installed plugin: $DEST"
-echo "run now: /usr/bin/dde-shell -p $ID"
+echo "create instances from dde-plugin-manager (drag the card to the desktop)"
