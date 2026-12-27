@@ -21,6 +21,26 @@ Window {
     property date now: new Date()
     readonly property var weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
 
+    // 由插件管理器拖动放置时写入 placement.json（含落点 x/y）
+    property real posX: -1
+    property real posY: -1
+    readonly property bool hasPlacement: posX >= 0 && posY >= 0
+
+    function loadPlacement() {
+        var xhr = new XMLHttpRequest()
+        try {
+            xhr.open("GET", Qt.resolvedUrl("placement.json"), false)
+            xhr.send()
+            if (xhr.status === 200) {
+                var p = JSON.parse(xhr.responseText)
+                if (typeof p.x === "number" && typeof p.y === "number") {
+                    posX = Math.max(0, Math.round(p.x - width / 2))
+                    posY = Math.max(0, Math.round(p.y - height / 2))
+                }
+            }
+        } catch (e) { }
+    }
+
     // ---- DTK 桌面小组件外观（HIG/行云：大圆角、轻阴影、毛玻璃） ----
     D.DWindow.enabled: true
     D.DWindow.windowRadius: 18
@@ -31,10 +51,12 @@ Window {
     palette: D.DTK.palette
 
     // ---- 桌面背景层：左下角，不抢焦点、不拦输入（点击穿透） ----
-    DLayerShellWindow.anchors: DLayerShellWindow.AnchorBottom | DLayerShellWindow.AnchorLeft
+    DLayerShellWindow.anchors: hasPlacement ? (DLayerShellWindow.AnchorTop | DLayerShellWindow.AnchorLeft)
+                                            : (DLayerShellWindow.AnchorBottom | DLayerShellWindow.AnchorLeft)
     DLayerShellWindow.layer: DLayerShellWindow.LayerBackground
-    DLayerShellWindow.bottomMargin: 96
-    DLayerShellWindow.leftMargin: 40
+    DLayerShellWindow.topMargin: hasPlacement ? posY : 0
+    DLayerShellWindow.bottomMargin: hasPlacement ? 0 : 96
+    DLayerShellWindow.leftMargin: hasPlacement ? posX : 40
     DLayerShellWindow.keyboardInteractivity: DLayerShellWindow.KeyboardInteractivityNone
 
     Timer {
@@ -43,6 +65,8 @@ Window {
         repeat: true
         onTriggered: root.now = new Date()
     }
+
+    Component.onCompleted: loadPlacement()
 
     D.StyledBehindWindowBlur {
         control: parent

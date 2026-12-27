@@ -5,6 +5,8 @@
         "Url": "main.qml",
         "ContainmentType": "Panel",
         "Category": "DDE",
-        "Visibility": "Public"
+        "Visibility": "Public",
+        "Name": "时钟",
+        "Description": "显示当前时间与日期，可拖动到桌面任意位置"
     }
 }
