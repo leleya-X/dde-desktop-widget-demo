@@ -1,0 +1,59 @@
+# 插件包规范与分发
+
+## 1. 标准插件包目录（dde-shell QML-only 插件）
+
+```
+org.example.dtkwidget/
+├── metadata.json    # Plugin: Version / Id / Url / ContainmentType / Category / Visibility
+└── main.qml         # 入口 QML（import org.deepin.ds 1.0）
+```
+
+约定：
+- 目录名必须与 `metadata.json` 的 `Plugin.Id` 一致
+- 面板型插件：`ContainmentType: "Panel"`、`Category: "DDE"`、`Visibility: "Public"`
+- 系统安装路径：`/usr/share/dde-shell/<Id>/`
+- 用户安装路径：`~/.local/share/dde-shell/<Id>/`
+- 包内只放插件文件，可加 `translations/`（dde-shell 会按插件 Id 查找翻译）
+- 由 `scripts/validate_plugin.py` 在打包前校验上述约定
+
+## 2. 可分发压缩包
+
+执行 `./scripts/build-dist.sh` 后在 `dist/` 生成：
+
+| 文件 | 说明 |
+|---|---|
+| `org.example.dtkwidget-1.0.0.tar.gz` | 可安装插件包（tar.gz） |
+| `org.example.dtkwidget-1.0.0.zip` | 同内容 zip |
+| `dde-desktop-widget-demo-1.0.0.tar.gz` | 源码发布包 |
+| `SHA256SUMS` | 上述文件的 SHA-256 校验和 |
+
+可安装插件包内容：
+
+```
+org.example.dtkwidget-1.0.0/
+├── org.example.dtkwidget/
+│   ├── metadata.json
+│   └── main.qml
+├── install.sh
+├── uninstall.sh
+├── README.md
+└── LICENSE
+```
+
+## 3. 使用方式
+
+```bash
+tar -xzf org.example.dtkwidget-1.0.0.tar.gz
+cd org.example.dtkwidget-1.0.0
+./install.sh          # 安装到 ~/.local/share/dde-shell 并写自启动
+./uninstall.sh        # 卸载
+# 系统级安装/卸载（需要 root）：./install.sh --system / ./uninstall.sh --system
+```
+
+安装到用户目录后，dde-shell 会自动扫描 `~/.local/share/dde-shell/<Id>/`，
+可用 `dde-shell --list` 确认，`dde-shell -p org.example.dtkwidget` 启动。
+
+## 4. 版本管理
+
+- 版本号位于仓库根目录 `VERSION` 文件（当前 `1.0.0`），打包脚本读取该文件生成文件名
+- 发布前先修改 `VERSION` 与 `metadata.json`（如需）并提交

@@ -16,14 +16,22 @@
 
 ```
 .
+├── VERSION               # 发布版本号（打包脚本读取）
 ├── org.example.dtkwidget/
 │   ├── metadata.json     # ContainmentType: Panel
 │   └── main.qml          # 小组件 QML
+├── packaging/
+│   ├── install.sh        # 标准安装脚本（用户级/--system）
+│   └── uninstall.sh      # 标准卸载脚本
 ├── scripts/
 │   ├── run-demo.sh       # 开发期直接运行
-│   └── install.sh        # 安装到 ~/.local/share/dde-shell + 自启动
+│   ├── install.sh        # 委托 packaging/install.sh
+│   ├── uninstall.sh      # 委托 packaging/uninstall.sh
+│   ├── validate_plugin.py# 插件包规范校验
+│   └── build-dist.sh     # 生成可分发压缩包（tar.gz / zip / 源码包 / SHA256）
 ├── docs/
-│   └── DESIGN.md         # DTK / HIG / 行云规范落地对照
+│   ├── DESIGN.md         # DTK / HIG / 行云规范落地对照
+│   └── PACKAGING.md      # 插件包规范与分发包说明
 └── LICENSE (MIT)
 ```
 
@@ -35,6 +43,9 @@
 
 # 可选：安装到用户级目录并自启动
 ./scripts/install.sh
+
+# 构建可分发压缩包（输出到 dist/，含 tar.gz/zip 与 SHA256SUMS）
+./scripts/build-dist.sh
 ```
 
 开发期也可以不安装，直接用环境变量指定包路径：
