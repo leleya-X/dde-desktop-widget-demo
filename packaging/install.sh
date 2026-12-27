@@ -24,9 +24,22 @@ DEST="$DEST_BASE/$ID"
 AUTOSTART="$AUTOSTART_DIR/$ID.desktop"
 
 mkdir -p "$DEST_BASE"
+
+# 安装是升级：保留管理器写入的桌面位置（placement.json）
+SAVED_PLACEMENT=""
+if [ -f "$DEST/placement.json" ]; then
+    SAVED_PLACEMENT="$(mktemp)"
+    cp "$DEST/placement.json" "$SAVED_PLACEMENT"
+fi
+
 rm -rf "$DEST"
 cp -r "$SRC" "$DEST"
 chmod -R u=rwX,go=rX "$DEST"
+
+if [ -n "$SAVED_PLACEMENT" ]; then
+    cp "$SAVED_PLACEMENT" "$DEST/placement.json"
+    rm -f "$SAVED_PLACEMENT"
+fi
 
 mkdir -p "$AUTOSTART_DIR"
 cat > "$AUTOSTART" <<EOF
@@ -34,7 +47,7 @@ cat > "$AUTOSTART" <<EOF
 Type=Application
 Name=DTK Desktop Widget Demo
 Name[zh_CN]=DTK 桌面小组件 Demo
-Exec=/usr/bin/dde-shell -p $ID
+Exec=env QML_XHR_ALLOW_FILE_READ=1 /usr/bin/dde-shell -p $ID
 OnlyShowIn=DDE;
 X-GNOME-Autostart-enabled=true
 EOF
