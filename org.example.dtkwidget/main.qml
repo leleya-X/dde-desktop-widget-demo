@@ -21,9 +21,20 @@ Window {
     property date now: new Date()
     readonly property var weekdays: ["周日", "周一", "周二", "周三", "周四", "周五", "周六"]
 
-    // 位置由宿主（插件管理器）写入 placement.json；这里只负责读取并应用，
-    // 不负责编辑模式、不处理拖动——与 KDE Plasma 中 applet 只声明内容、
-    // 位置由 plasmashell 管理的分工一致。
+    // 宿主（管理器）以位置参数为本实例传入独立状态文件：
+    //   dde-plugin-manager-instance=file:///.../<instance>.json
+    // 多实例时每个实例一个文件；单独运行 demo 时没有参数，退回插件目录的 placement.json。
+    // 位置由宿主写入，这里只负责读取并应用，不负责编辑模式/拖动——
+    // 与 KDE Plasma 中 applet 只声明内容、由 plasmashell 管理位置的分工一致。
+    readonly property string stateUrl: {
+        var args = Qt.application.arguments
+        var prefix = "dde-plugin-manager-instance="
+        for (var i = 0; i < args.length; ++i) {
+            if (args[i].indexOf(prefix) === 0)
+                return args[i].substring(prefix.length)
+        }
+        return Qt.resolvedUrl("placement.json")
+    }
     property real posX: -1
     property real posY: -1
     readonly property bool hasPlacement: posX >= 0 && posY >= 0
@@ -31,7 +42,7 @@ Window {
     function loadPlacement() {
         var xhr = new XMLHttpRequest()
         try {
-            xhr.open("GET", Qt.resolvedUrl("placement.json"), false)
+            xhr.open("GET", root.stateUrl, false)
             xhr.send()
             if (xhr.status === 200) {
                 var p = JSON.parse(xhr.responseText)

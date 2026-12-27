@@ -45,7 +45,7 @@ org.example.dtkwidget-1.0.0/
 ```bash
 tar -xzf org.example.dtkwidget-1.0.0.tar.gz
 cd org.example.dtkwidget-1.0.0
-./install.sh          # 安装到 ~/.local/share/dde-shell 并写自启动
+./install.sh          # 安装到 ~/.local/share/dde-shell（已装管理器时由管理器负责自启动）
 ./uninstall.sh        # 卸载
 # 系统级安装/卸载（需要 root）：./install.sh --system / ./uninstall.sh --system
 ```

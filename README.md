@@ -11,18 +11,26 @@
 - DTK 视觉：`D.DWindow`（圆角/阴影/边框/模糊）、`D.StyledBehindWindowBlur`、
   `D.DTK.palette`、`D.DTK.fontManager.t2/t7/t9`
 - 跟随系统深浅色主题
-- 位置/尺寸由宿主（`dde-plugin-manager`）通过插件目录的 `placement.json`
-  下发；QML 只读取并应用，自身不包含编辑模式/拖动逻辑
+- 可由管理器创建多个彼此独立的实例；每个实例的位置由宿主
+  （`dde-plugin-manager`）通过独立状态文件下发，QML 只读取并应用，
+  自身不包含编辑模式/拖动逻辑
 
-## 宿主位置协议
+## 宿主位置协议（支持多实例）
 
-- `placement.json`：`{"x": <中心x>, "y": <中心y>}`（逻辑像素）。文件不存在或没有
-  `x`/`y` 时保持缺省的左下角位置（left 40 / bottom 96）。
-- QML 每 30 ms 重新读取该文件以应用宿主写入的新位置（管理器编辑拖动时使用）。
-- 读取文件依赖 `QML_XHR_ALLOW_FILE_READ=1`：`scripts/run-demo.sh` 已带上；
-  由管理器 `dde-shell -p <id>` 拉起时也会设置。安装时若已有
-  `dde-plugin-manager`，则由它在登录后按 `placement.json` 拉起小组件（不再写插件
-  自启动，避免双实例）；未安装管理器时 `packaging/install.sh` 才写带该变量的自启动。
+- 插件包只声明小组件类型；同一类型可以有多个实例，每个实例有独立 UUID 和状态文件
+  `~/.config/dde-plugin-manager/instances/<uuid>.json`。
+- 管理器启动每个实例时传入普通位置参数：
+  `dde-shell -p org.example.dtkwidget dde-plugin-manager-instance=file:///.../<uuid>.json`。
+  QML 从 `Qt.application.arguments` 中取出该 URL，每 30 ms 读取其中的 `x`/`y`
+  （中心，逻辑像素）并应用；没有该参数时（单独运行 demo）退回插件目录的
+  `placement.json`。旧版单实例 `placement.json` 会在管理器首次启动时被迁移并改名为
+  `placement.json.migrated`。
+- 状态文件由管理器原子更新，包含 `id`、`pluginId`、`x`、`y`、`width`、`height`
+  以及预留给按实例配置的 `config`；实例之间互不影响。
+- 读取状态文件依赖 `QML_XHR_ALLOW_FILE_READ=1`：管理器启动插件时会设置；
+  `scripts/run-demo.sh` 已带上。安装时若已有 `dde-plugin-manager`，则由它按实例
+  状态拉起所有已创建实例（不再写插件自启动，避免双实例）；未安装管理器时
+  `packaging/install.sh` 才写带该变量的自启动。
 - `metadata.json` 的 `Plugin.Width` / `Plugin.Height` 声明小组件默认尺寸（300×128），
   供管理器编辑模式做外框与命中检测（QML 自身仍用 `width`/`height` 定义真实尺寸）。
 - 编辑模式、拖动、输入捕获全部在 `dde-plugin-manager` 里完成（对应 KDE Plasma 中由
@@ -93,7 +101,7 @@ rm -rf ~/.local/share/dde-shell/org.example.dtkwidget \
 ## 已知限制
 
 - 位于桌面背景层，会被普通应用窗口遮挡（符合桌面小组件预期）
-- 位置由管理器的 `placement.json` 下发；没有管理器时停在缺省左下角
+- 位置由管理器的实例状态文件下发；没有管理器时停在缺省左下角
 - 若要让小组件接收点击，需去掉 `Qt.WindowTransparentForInput` 并按需调整
   `keyboardInteractivity`
 - 依赖 dde-shell 非公开 QML API（`org.deepin.ds`），升级需回归测试
