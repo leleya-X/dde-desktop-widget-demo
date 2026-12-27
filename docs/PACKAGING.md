@@ -52,6 +52,7 @@ org.example.dtkwidget-1.0.0/
 │   └── main.qml
 ├── install.sh
 ├── uninstall.sh
+├── HELP.md
 ├── README.md
 └── LICENSE
 ```
@@ -63,6 +64,7 @@ tar -xzf org.example.dtkwidget-1.0.0.tar.gz
 cd org.example.dtkwidget-1.0.0
 ./install.sh          # 安装到 ~/.local/share/dde-shell；实例由 dde-plugin-manager 创建
 ./uninstall.sh        # 卸载
+./install.sh --help   # 查看用户操作与插件构建帮助（完整内容见 HELP.md）
 # 系统级安装/卸载（需要 root）：./install.sh --system / ./uninstall.sh --system
 ```
 

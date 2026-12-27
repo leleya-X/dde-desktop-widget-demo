@@ -20,7 +20,7 @@ cp -r "$ID" "$STAGE/"
 chmod -R u=rwX,go=rX "$STAGE/$ID"
 install -m 755 packaging/install.sh "$STAGE/install.sh"
 install -m 755 packaging/uninstall.sh "$STAGE/uninstall.sh"
-install -m 644 README.md LICENSE "$STAGE/"
+install -m 644 README.md HELP.md LICENSE "$STAGE/"
 
 tar --sort=name --owner=0 --group=0 --numeric-owner \
     -C "$DIST" -czf "$DIST/$ID-$VERSION.tar.gz" "$ID-$VERSION"

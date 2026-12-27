@@ -56,6 +56,7 @@
 ```
 .
 ├── VERSION               # 发布版本号（打包脚本读取）
+├── HELP.md               # 用户操作与插件构建帮助（随安装包分发）
 ├── org.example.dtkwidget/
 │   ├── metadata.json     # ContainmentType: Panel
 │   ├── settings.json     # DTK DSettings 配置描述（可选）
@@ -81,12 +82,15 @@
 ```bash
 # 需要 Deepin 27（dde-shell 6.x / treeland）+ DTK6 运行时 + dde-plugin-manager，无需编译
 ./scripts/install.sh
+./scripts/install.sh --help   # 安装、使用和插件构建帮助
 
 # 实例只由 dde-plugin-manager 创建：打开管理器，把“时钟”卡片拖到桌面
 
 # 构建可分发压缩包（输出到 dist/，含 tar.gz/zip 与 SHA256SUMS）
 ./scripts/build-dist.sh
 ```
+
+完整帮助文件为 `HELP.md`，也会随安装包一起分发。
 
 直接运行 `dde-shell -p org.example.dtkwidget` 时没有管理器实例参数，插件会保持隐藏。
 
