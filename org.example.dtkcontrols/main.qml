@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 桌面 DTK 插件 Demo：亮暗模式开关 + 可展开选项面板
+// 桌面 DTK 插件 Demo：亮暗模式开关 + 底部按钮展开的独立选项面板
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -25,6 +25,19 @@ Window {
     property bool panelOpen: false
     property int optionIndex: 0
     property bool showHint: true
+
+    // 选项面板放在独立 layer-shell 窗口里，从底部按钮向下“长出来”。
+    // 下方空间不够时自动翻到组件上方；面板宽度始终与组件一致。
+    readonly property int panelGap: 8
+    readonly property int panelHeight: 224
+    readonly property real panelScreenHeight: Screen.desktopAvailableHeight > 0
+                                                  ? Screen.desktopAvailableHeight
+                                                  : Screen.height
+    readonly property bool panelBelow: root.posY + root.height + panelGap + panelHeight
+                                        <= panelScreenHeight
+    readonly property real panelTopMargin: panelBelow
+                                             ? root.posY + root.height + panelGap
+                                             : Math.max(0, root.posY - panelHeight - panelGap)
 
     // 宿主（管理器）以位置参数为本实例传入独立状态文件：
     //   dde-plugin-manager-instance=file:///.../<instance>.json
@@ -144,15 +157,17 @@ Window {
             }
         }
 
-        D.Button {
-            id: optionsButton
-            objectName: "optionsButton"
-            text: root.panelOpen ? qsTr("收起") : qsTr("选项")
-            Layout.preferredWidth: 84
-            Layout.minimumWidth: 84
-            Layout.alignment: Qt.AlignVCenter
-            onClicked: root.panelOpen = !root.panelOpen
-        }
+    }
+
+    D.Button {
+        id: optionsButton
+        objectName: "optionsButton"
+        text: root.panelOpen ? qsTr("收起") : qsTr("选项")
+        width: 84
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 16
+        onClicked: root.panelOpen = !root.panelOpen
     }
 
     ColumnLayout {
@@ -161,10 +176,10 @@ Window {
         anchors.topMargin: 12
         anchors.left: parent.left
         anchors.right: parent.right
-        anchors.bottom: parent.bottom
+        anchors.bottom: optionsButton.top
         anchors.leftMargin: 16
         anchors.rightMargin: 16
-        anchors.bottomMargin: 16
+        anchors.bottomMargin: 12
         spacing: 10
 
         D.Label {
@@ -198,7 +213,7 @@ Window {
 
         D.Label {
             visible: root.showHint
-            text: qsTr("点击“选项”展开面板，演示单选、复选与亮暗模式切换。")
+            text: qsTr("点击底部“选项”向外展开面板，演示单选、复选与亮暗模式切换。")
             font: D.DTK.fontManager.t9
             color: D.DTK.palette.windowText
             opacity: 0.65
@@ -211,25 +226,35 @@ Window {
         }
     }
 
-    D.FloatingPanel {
-        id: optionsPanel
-        objectName: "optionsPanel"
-        z: 10
-        visible: opacity > 0.001
-        opacity: root.panelOpen ? 1 : 0
-        enabled: root.panelOpen
-        Behavior on opacity {
-            NumberAnimation { duration: 140; easing.type: Easing.OutCubic }
-        }
+    // 独立面板窗口：能从组件窗口外展开，并接收自己的鼠标点击。
+    Window {
+        id: optionsPanelWindow
+        objectName: "optionsPanelWindow"
+        screen: root.screen
+        width: root.width
+        height: root.panelHeight
+        color: "transparent"
+        visible: root.managerManaged && root.panelOpen && root.hasPlacement
+        flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
 
-        anchors.top: headerLayout.bottom
-        anchors.topMargin: 8
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        anchors.leftMargin: 16
-        anchors.rightMargin: 16
-        anchors.bottomMargin: 16
+        D.DWindow.enabled: true
+        D.DWindow.windowRadius: 16
+        D.DWindow.enableBlurWindow: true
+        D.DWindow.shadowOffset: Qt.point(0, 6)
+        D.DWindow.shadowColor: Qt.rgba(0, 0, 0, root.darkMode ? 0.30 : 0.12)
+        D.DWindow.borderColor: Qt.rgba(0, 0, 0, root.darkMode ? 0.7 : 0.1)
+        palette: D.DTK.palette
+
+        DLayerShellWindow.anchors: DLayerShellWindow.AnchorTop | DLayerShellWindow.AnchorLeft
+        DLayerShellWindow.layer: DLayerShellWindow.LayerButtom
+        DLayerShellWindow.topMargin: root.panelTopMargin
+        DLayerShellWindow.leftMargin: root.posX
+        DLayerShellWindow.keyboardInteractivity: DLayerShellWindow.KeyboardInteractivityNone
+
+        D.StyledBehindWindowBlur {
+            control: parent
+            anchors.fill: parent
+        }
 
         ColumnLayout {
             anchors.fill: parent

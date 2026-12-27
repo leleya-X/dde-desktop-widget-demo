@@ -28,8 +28,9 @@
   `Qt.WindowDoesNotAcceptFocus` 不抢键盘焦点；位于 `LayerButtom`
 - 亮暗模式开关：`D.Switch` 调用 `D.ApplicationHelper.setPaletteType()` 切换本实例
   进程的调色板，整个界面（包括面板、按钮和开关）跟随亮/暗效果
-- 选项按钮：`D.Button` 在“选项”和“收起”之间切换，展开一个内嵌
-  `D.FloatingPanel` 面板
+- 底部选项按钮：`D.Button` 位于组件底部居中，在“选项”和“收起”之间切换，展开
+  一个独立 layer-shell 面板窗口，能从组件窗口下方“长出来”；下方空间不足时自动
+  翻到组件上方
 - 面板中有三个单选“选项 A/B/C”（分别对应蓝/绿/橙强调色）和一个“显示说明文字”
   复选项；选项会立即反映到主界面的强调色圆点和说明文字
 - 支持管理器多实例、编辑模式拖动/缩放；默认 360×320，最小 320×300
@@ -149,7 +150,7 @@
 | 毛玻璃 | `D.StyledBehindWindowBlur { control: parent }` |
 | 主题 | `palette: D.DTK.palette`；控件演示用 `D.ApplicationHelper.setPaletteType()` 切换本实例进程的亮暗调色板 |
 | 字阶 | 时钟 `t2/t7/t9`；控件演示 `t4/t6/t8/t9` |
-| 交互面板 | `D.FloatingPanel` 内嵌展开，`D.RadioButton` + `D.CheckBox` 演示；按钮在“选项/收起”间切换 |
+| 交互面板 | 底部按钮切换独立 layer-shell 面板窗口，`D.RadioButton` + `D.CheckBox` 演示；空间不足自动上翻 |
 
 ## 已知限制
 
@@ -158,7 +159,8 @@
 - 实例只由 `dde-plugin-manager` 创建/启动；没有管理器时不会显示
 - 控件演示没有 `settings.json`：亮暗开关只切换当前实例进程的调色板，不改系统主题；
   面板选项也是运行时状态，不写入实例配置
-- 控件演示使用内嵌面板而不是额外弹出窗口，面板始终限制在组件窗口内
+- 选项面板是独立 layer-shell 窗口，可以展开到组件窗口之外；下方空间不足时自动
+  翻到组件上方，宽度与组件保持一致
 - 依赖 dde-shell 非公开 QML API（`org.deepin.ds`），升级需回归测试
 
 ## License
