@@ -15,7 +15,9 @@ Window {
     width: 300
     height: 128
     color: "transparent"
-    flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
+    // 编辑模式下允许接收鼠标输入以拖动小组件
+    flags: editMode ? Qt.FramelessWindowHint
+                    : (Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus)
 
     readonly property bool isDark: D.DTK.themeType === D.ApplicationHelper.DarkType
     property date now: new Date()
@@ -25,6 +27,9 @@ Window {
     property real posX: -1
     property real posY: -1
     readonly property bool hasPlacement: posX >= 0 && posY >= 0
+    property bool editMode: false
+    property bool dragging: false
+    readonly property string widgetId: "org.example.dtkwidget"
 
     function loadPlacement() {
         var xhr = new XMLHttpRequest()
@@ -33,10 +38,13 @@ Window {
             xhr.send()
             if (xhr.status === 200) {
                 var p = JSON.parse(xhr.responseText)
-                if (typeof p.x === "number" && typeof p.y === "number") {
-                    posX = Math.max(0, Math.round(p.x - width / 2))
-                    posY = Math.max(0, Math.round(p.y - height / 2))
+                if (!dragging && typeof p.x === "number" && typeof p.y === "number") {
+                    var nx = Math.max(0, Math.round(p.x - width / 2))
+                    var ny = Math.max(0, Math.round(p.y - height / 2))
+                    if (nx !== posX) posX = nx
+                    if (ny !== posY) posY = ny
                 }
+                editMode = p.editMode === true
             }
         } catch (e) { }
     }
@@ -64,6 +72,14 @@ Window {
         running: true
         repeat: true
         onTriggered: root.now = new Date()
+    }
+
+    // 轮询 placement.json：编辑模式切换、其他位置更新实时生效
+    Timer {
+        interval: 300
+        running: true
+        repeat: true
+        onTriggered: root.loadPlacement()
     }
 
     Component.onCompleted: loadPlacement()
@@ -112,6 +128,59 @@ Window {
                 opacity: 0.6
                 Layout.fillWidth: true
             }
+        }
+    }
+
+    // 编辑模式提示边框
+    Rectangle {
+        anchors.fill: parent
+        radius: 18
+        color: "transparent"
+        border.width: 2
+        border.color: "#80ff9800"
+        visible: root.editMode
+        z: 10
+    }
+
+    // 编辑模式下实时拖动移动（实时更新 DLayerShellWindow 边距）
+    MouseArea {
+        id: dragArea
+        anchors.fill: parent
+        z: 20
+        enabled: root.editMode
+        hoverEnabled: root.editMode
+        acceptedButtons: Qt.LeftButton
+        cursorShape: root.dragging ? Qt.ClosedHandCursor
+                                   : (root.editMode ? Qt.OpenHandCursor : Qt.ArrowCursor)
+
+        property real pressOffX: 0
+        property real pressOffY: 0
+
+        onPressed: function(mouse) {
+            if (!root.editMode)
+                return
+            pressOffX = mouse.x
+            pressOffY = mouse.y
+            root.dragging = true
+        }
+        onPositionChanged: function(mouse) {
+            if (!root.dragging)
+                return
+            var g = mapToGlobal(mouse.x, mouse.y)
+            root.posX = Math.max(0, Math.round(g.x - pressOffX))
+            root.posY = Math.max(0, Math.round(g.y - pressOffY))
+        }
+        onReleased: {
+            if (!root.dragging)
+                return
+            root.dragging = false
+            var xhr = new XMLHttpRequest()
+            try {
+                xhr.open("GET", "http://127.0.0.1:38291/move?id=" + encodeURIComponent(root.widgetId)
+                         + "&x=" + Math.round(root.posX + root.width / 2)
+                         + "&y=" + Math.round(root.posY + root.height / 2), true)
+                xhr.send()
+            } catch (e) { }
         }
     }
 }
