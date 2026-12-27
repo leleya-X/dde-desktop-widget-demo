@@ -56,6 +56,30 @@ cd org.example.dtkwidget-1.0.0
 `org.example.dtkwidget-<version>.tar.gz`、`.zip` 或已解包插件的 `metadata.json`，
 管理器会校验并安装到 `~/.local/share/dde-shell/org.example.dtkwidget/`。
 
+### 组件包
+
+一个压缩包里包含多个标准插件目录时，`dde-plugin-manager` 会把它们作为
+**组件包**一起安装，组件包名取压缩包文件名（不含扩展名）。例如：
+
+```
+我的组件包-1.0/
+├── org.example.clock/
+│   ├── metadata.json
+│   └── main.qml
+└── org.example.weather/
+    ├── metadata.json
+    └── main.qml
+```
+
+```bash
+tar -czf 我的组件包-1.0.tar.gz 我的组件包-1.0/
+```
+
+安装后每个组件在管理器里都是一张卡片；点任意一张卡片的“卸载”，管理器会提示
+“这个小组件属于‘我的组件包-1.0’组件包，删除该组件还会删除如下组件：...”，
+确认后删除该组件包、所有组件目录以及桌面上所有相关实例。只有一个插件的压缩包
+按普通插件处理，不记录为组件包。
+
 安装到用户目录后，dde-shell 会自动扫描 `~/.local/share/dde-shell/<Id>/`。插件不会
 自己显示：所有实例必须由 `dde-plugin-manager` 创建（打开管理器，把卡片拖到桌面）。
 直接 `dde-shell -p org.example.dtkwidget` 时插件缺少管理器实例参数，会保持隐藏。
