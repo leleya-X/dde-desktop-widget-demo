@@ -27,6 +27,12 @@ def validate(pkg_dir: Path) -> list:
         value = plugin.get(key)
         if value is not None and (not isinstance(value, int) or isinstance(value, bool) or value <= 0):
             errors.append(f"metadata.json Plugin.{key} must be a positive integer")
+    preview = plugin.get("Preview")
+    if preview is not None:
+        if not isinstance(preview, str) or not preview:
+            errors.append("metadata.json Plugin.Preview must be a non-empty path")
+        elif not (pkg_dir / preview).is_file():
+            errors.append(f"Preview file not found: {preview}")
     for qml in pkg_dir.glob("*.qml"):
         if "org.deepin.ds" not in qml.read_text(encoding="utf-8", errors="ignore"):
             errors.append(f"{qml.name}: missing 'import org.deepin.ds 1.0'")

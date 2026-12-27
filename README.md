@@ -19,6 +19,7 @@
   自身不包含编辑模式/拖动/缩放逻辑
 - 编辑模式下可由宿主拖动四边/四角调整实例大小；QML 从状态文件读取
   `width`/`height` 并应用到窗口
+- 管理器卡片使用 `preview.png` 作为插件预览图（不再显示描述文字和底部拖动提示）
 
 ## 宿主位置协议（支持多实例）
 
@@ -45,6 +46,8 @@
 - 可选的 `settings.json` 使用 DTK DSettings JSON；管理器用 DTK `DSettingsDialog`
   生成设置界面，并把选项值按分组写入实例状态文件的 `config` 对象，例如
   `config.clock.display.showSeconds` / `config.clock.appearance.windowRadius`。
+- 可选的 `Preview` 指向插件包内的预览图（默认也会查找 `preview.png`、`preview.jpg`、
+  `preview.jpeg`、`preview.webp`、`preview.svg`），用于插件管理器卡片。
 - 编辑模式、拖动、输入捕获全部在 `dde-plugin-manager` 里完成（对应 KDE Plasma 中由
   plasmashell 管理 applet 位置的分工），本 demo 只作为被宿主摆放的 applet。
 
@@ -56,6 +59,7 @@
 ├── org.example.dtkwidget/
 │   ├── metadata.json     # ContainmentType: Panel
 │   ├── settings.json     # DTK DSettings 配置描述（可选）
+│   ├── preview.png       # 管理器卡片使用的插件预览图
 │   └── main.qml          # 小组件 QML
 ├── packaging/
 │   ├── install.sh        # 标准安装脚本（用户级/--system）

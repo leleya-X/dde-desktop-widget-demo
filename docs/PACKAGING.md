@@ -5,7 +5,8 @@
 ```
 org.example.dtkwidget/
 ├── metadata.json    # Plugin: Version / Id / Url / ContainmentType / Category / Visibility /
-│                    #         Width / Height / MinWidth / MinHeight
+│                    #         Width / Height / MinWidth / MinHeight / Preview
+├── preview.png      # 可选：插件管理器卡片预览图（默认也会查找 preview.*）
 ├── settings.json    # 可选：DTK DSettings 配置描述（管理器生成标准设置界面）
 └── main.qml         # 入口 QML（import org.deepin.ds 1.0）
 ```
@@ -25,6 +26,9 @@ org.example.dtkwidget/
 - 如果希望组件支持编辑模式缩放，QML 需要读取实例状态文件里的 `width`/`height`
   并设置窗口大小；`metadata.json` 的 `Width`/`Height` 是新实例默认尺寸，
   可选 `MinWidth`/`MinHeight` 是缩放最小尺寸（缺省为默认尺寸的一半）
+- 管理器卡片显示插件预览图：`metadata.json` 的 `Preview` 可指定包内图片路径，
+  未指定时查找 `preview.png`/`preview.jpg`/`preview.jpeg`/`preview.webp`/
+  `preview.svg`；没有预览图时显示占位图。卡片不再显示描述和拖动提示
 
 ## 2. 可分发压缩包
 
@@ -43,6 +47,7 @@ org.example.dtkwidget/
 org.example.dtkwidget-1.0.0/
 ├── org.example.dtkwidget/
 │   ├── metadata.json
+│   ├── preview.png
 │   ├── settings.json
 │   └── main.qml
 ├── install.sh
@@ -74,6 +79,7 @@ cd org.example.dtkwidget-1.0.0
 我的组件包-1.0/
 ├── org.example.clock/
 │   ├── metadata.json
+│   ├── preview.png
 │   └── main.qml
 └── org.example.weather/
     ├── metadata.json
