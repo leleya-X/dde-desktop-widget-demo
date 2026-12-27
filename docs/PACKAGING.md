@@ -52,6 +52,10 @@ cd org.example.dtkwidget-1.0.0
 # 系统级安装/卸载（需要 root）：./install.sh --system / ./uninstall.sh --system
 ```
 
+也可以不手动解包：在 `dde-plugin-manager` 里点击“新插件”，选择
+`org.example.dtkwidget-<version>.tar.gz`、`.zip` 或已解包插件的 `metadata.json`，
+管理器会校验并安装到 `~/.local/share/dde-shell/org.example.dtkwidget/`。
+
 安装到用户目录后，dde-shell 会自动扫描 `~/.local/share/dde-shell/<Id>/`。插件不会
 自己显示：所有实例必须由 `dde-plugin-manager` 创建（打开管理器，把卡片拖到桌面）。
 直接 `dde-shell -p org.example.dtkwidget` 时插件缺少管理器实例参数，会保持隐藏。
