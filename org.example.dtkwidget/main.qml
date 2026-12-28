@@ -42,56 +42,66 @@ Window {
         }
         return ""
     }
-    readonly property bool managerManaged: stateUrl.length > 0
+    property bool hostManaged: false
+    property var hostState: ({})
+    readonly property bool managerManaged: hostManaged || stateUrl.length > 0
     visible: managerManaged
     property real posX: -1
     property real posY: -1
     readonly property bool hasPlacement: posX >= 0 && posY >= 0
 
-    function loadPlacement() {
+    function readPlacement() {
+        if (hostManaged)
+            return hostState
         if (stateUrl.length === 0)
-            return
+            return null
         var xhr = new XMLHttpRequest()
         try {
             xhr.open("GET", root.stateUrl, false)
             xhr.send()
-            if (xhr.status === 200) {
-                var p = JSON.parse(xhr.responseText)
-                var w = root.width
-                var h = root.height
-                if (typeof p.width === "number" && p.width > 0)
-                    w = Math.round(p.width)
-                if (typeof p.height === "number" && p.height > 0)
-                    h = Math.round(p.height)
-                if (w !== root.width)
-                    root.width = w
-                if (h !== root.height)
-                    root.height = h
-                if (typeof p.x === "number" && typeof p.y === "number") {
-                    var nx = Math.max(0, Math.round(p.x - w / 2))
-                    var ny = Math.max(0, Math.round(p.y - h / 2))
-                    if (nx !== posX) posX = nx
-                    if (ny !== posY) posY = ny
-                }
-                var clockConfig = p.config && p.config.clock ? p.config.clock : null
-                if (clockConfig && clockConfig.display) {
-                    var display = clockConfig.display
-                    if (typeof display.showDate === "boolean")
-                        root.showDate = display.showDate
-                    if (typeof display.showSeconds === "boolean")
-                        root.showSeconds = display.showSeconds
-                    if (typeof display.hourFormat === "number")
-                        root.hourFormat = display.hourFormat
-                    if (typeof display.dateFormat === "string")
-                        root.dateFormat = display.dateFormat
-                }
-                if (clockConfig && clockConfig.appearance) {
-                    var appearance = clockConfig.appearance
-                    if (typeof appearance.windowRadius === "number")
-                        root.windowRadius = appearance.windowRadius
-                }
-            }
+            if (xhr.status === 200)
+                return JSON.parse(xhr.responseText)
         } catch (e) { }
+        return null
+    }
+
+    function loadPlacement() {
+        var p = readPlacement()
+        if (!p)
+            return
+        var w = root.width
+        var h = root.height
+        if (typeof p.width === "number" && p.width > 0)
+            w = Math.round(p.width)
+        if (typeof p.height === "number" && p.height > 0)
+            h = Math.round(p.height)
+        if (w !== root.width)
+            root.width = w
+        if (h !== root.height)
+            root.height = h
+        if (typeof p.x === "number" && typeof p.y === "number") {
+            var nx = Math.max(0, Math.round(p.x - w / 2))
+            var ny = Math.max(0, Math.round(p.y - h / 2))
+            if (nx !== posX) posX = nx
+            if (ny !== posY) posY = ny
+        }
+        var clockConfig = p.config && p.config.clock ? p.config.clock : null
+        if (clockConfig && clockConfig.display) {
+            var display = clockConfig.display
+            if (typeof display.showDate === "boolean")
+                root.showDate = display.showDate
+            if (typeof display.showSeconds === "boolean")
+                root.showSeconds = display.showSeconds
+            if (typeof display.hourFormat === "number")
+                root.hourFormat = display.hourFormat
+            if (typeof display.dateFormat === "string")
+                root.dateFormat = display.dateFormat
+        }
+        if (clockConfig && clockConfig.appearance) {
+            var appearance = clockConfig.appearance
+            if (typeof appearance.windowRadius === "number")
+                root.windowRadius = appearance.windowRadius
+        }
     }
 
     // ---- DTK 桌面小组件外观（HIG/行云：大圆角、轻阴影、毛玻璃） ----
