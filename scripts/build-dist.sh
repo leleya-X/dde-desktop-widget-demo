@@ -20,6 +20,10 @@ if [ "${#IDS[@]}" -eq 0 ]; then
     exit 1
 fi
 
+if [ -d "$REPO/org.example.kdeconnect" ]; then
+    "$REPO/scripts/build-backend.sh"
+fi
+
 for ID in "${IDS[@]}"; do
     python3 scripts/validate_plugin.py "$REPO/$ID"
 done

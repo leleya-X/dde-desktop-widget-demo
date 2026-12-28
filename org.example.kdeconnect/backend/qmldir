@@ -1,0 +1,3 @@
+module KdeConnectBackend
+plugin kdeconnectbackend
+classname KdeConnectBackendPlugin

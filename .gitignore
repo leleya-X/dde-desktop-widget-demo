@@ -2,3 +2,5 @@ dist/
 build/
 __pycache__/
 *.pyc
+org.example.kdeconnect/backend/lib*.so
+org.example.kdeconnect/backend/*.qmltypes

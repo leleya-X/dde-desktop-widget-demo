@@ -300,4 +300,5 @@ tar -czf my-widget.tar.gz org.example.mywidget/
 - **卡片没有预览图**：添加 `preview.png` 或设置 `Plugin.Preview`；否则显示占位图。
 - **桌面右键菜单没有“编辑小组件”**：确认包内的文件管理器扩展已安装并重启桌面进程。
 
-更多细节可查看源码包中的 `README.md` 和 `docs/PACKAGING.md`。
+更多细节可查看源码仓库中的 `docs/PACKAGING.md`；KDE Connect 小组件的说明见
+源码仓库中的 `docs/org.example.kdeconnect/OVERVIEW.md`。

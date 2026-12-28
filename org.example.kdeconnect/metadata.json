@@ -1,0 +1,17 @@
+{
+    "Plugin": {
+        "Version": "1.0",
+        "Id": "org.example.kdeconnect",
+        "Url": "main.qml",
+        "ContainmentType": "Panel",
+        "Category": "DesktopWidget",
+        "Visibility": "Public",
+        "Name": "KDE Connect",
+        "Description": "显示 KDE Connect 已配对设备的状态，并支持 Ping 和响铃",
+        "Width": 400,
+        "Height": 300,
+        "MinWidth": 360,
+        "MinHeight": 220,
+        "Preview": "preview.png"
+    }
+}
