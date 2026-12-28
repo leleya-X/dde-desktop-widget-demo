@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MIT
 // 桌面 DTK 插件 Demo：系统亮暗主题跟随 + 底部按钮展开的独立选项面板
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Window
 
@@ -246,7 +245,7 @@ WidgetWindow {
                 color: D.DTK.palette.windowText
             }
 
-            ButtonGroup {
+            D.ButtonGroup {
                 id: optionGroup
             }
 
