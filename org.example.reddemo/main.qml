@@ -2,7 +2,7 @@
 // 纯红底色测试组件：不启用 D.DWindow / 毛玻璃，只验证 widgetshost 是否能创建并显示 QML 窗口。
 import QtQuick
 import QtQuick.Window
-import org.deepin.ds 1.0
+import org.deepin.ds
 
 Window {
     id: root

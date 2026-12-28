@@ -6,8 +6,8 @@ import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
 
-import org.deepin.ds 1.0
-import org.deepin.dtk 1.0 as D
+import org.deepin.ds
+import org.deepin.dtk as D
 
 WidgetWindow {
     id: root
