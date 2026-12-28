@@ -7,7 +7,7 @@
         "Category": "DesktopWidget",
         "Visibility": "Public",
         "Name": "ddeconnect",
-        "Description": "显示 ddeconnect 已配对设备，并在设备展开页提供设备操作",
+        "Description": "显示 ddeconnect 已配对设备，在设备条目内展开设备操作和媒体控制",
         "Width": 400,
         "Height": 300,
         "MinWidth": 360,

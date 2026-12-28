@@ -30,8 +30,7 @@ Window {
     property string toastText: ""
     property bool toastSuccess: true
 
-    // 设备列表页 / 设备展开页 / 设备动作二级页。
-    property string page: "devices"
+    // 当前在设备列表中原地展开的设备；空字符串表示全部折叠。
     property string selectedDeviceId: ""
     property string shareFileDeviceId: ""
 
@@ -110,89 +109,13 @@ Window {
         return null
     }
 
-    readonly property bool selectedReachable: !!selectedDevice && selectedDevice.reachable
-
-    readonly property string pageTitle: {
-        if (root.page === "device" && root.selectedDevice)
-            return root.selectedDevice.name
-        if (root.page === "share")
-            return qsTr("分享")
-        if (root.page === "commands")
-            return qsTr("执行命令")
-        if (root.page === "media")
-            return qsTr("媒体")
-        return qsTr("ddeconnect")
-    }
-
-    readonly property var selectedMedia: {
-        var device = root.selectedDevice
-        return device && device.mprisRemote ? device.mprisRemote : ({})
-    }
-
-    readonly property var selectedCommands: {
-        var device = root.selectedDevice
-        return device && device.remoteCommands ? device.remoteCommands : []
-    }
-
-    readonly property bool hasMediaPlayer: {
-        var media = root.selectedMedia
-        if (!media)
-            return false
-        var hasPlayers = !!(media.playerList && media.playerList.length > 0)
-        var hasTitle = !!(media.title && media.title.length > 0)
-        return hasPlayers || hasTitle
-    }
-
-    readonly property var deviceActions: {
-        var device = root.selectedDevice
-        if (!device)
-            return []
-
-        function has(plugin) {
-            return device.supportedPlugins
-                && device.supportedPlugins.indexOf(plugin) !== -1
-        }
-
-        var result = []
-        if (has("kdeconnect_ping"))
-            result.push({ key: "ping", label: qsTr("Ping"), iconName: "dialog-information", action: "ping" })
-        if (has("kdeconnect_findmyphone"))
-            result.push({ key: "ring", label: qsTr("响铃"), iconName: "call-start", action: "ring" })
-        if (has("kdeconnect_share"))
-            result.push({ key: "share", label: qsTr("分享"), iconName: "document-send", action: "share", subpage: true })
-        if (has("kdeconnect_clipboard"))
-            result.push({ key: "clipboard", label: qsTr("发送剪贴板"), iconName: "edit-paste", action: "clipboard" })
-        if (has("kdeconnect_sftp"))
-            result.push({ key: "files", label: qsTr("浏览文件"), iconName: "folder-remote", action: "files" })
-        if (device.remoteCommands && device.remoteCommands.length > 0)
-            result.push({ key: "commands", label: qsTr("执行命令"), iconName: "system-run", action: "commands", subpage: true })
-        if (device.mprisRemote && device.mprisRemote.playerList !== undefined) {
-            result.push({
-                key: "media",
-                label: qsTr("媒体"),
-                detail: device.mprisRemote.title || "",
-                iconName: "multimedia-player",
-                action: "media",
-                subpage: true
-            })
-        }
-        if (device.remoteInputAvailable) {
-            result.push({
-                key: "remoteInput",
-                label: qsTr("远程输入"),
-                detail: device.remoteInputActive ? "" : qsTr("设备端未开启"),
-                iconName: "input-keyboard",
-                action: "remoteInput"
-            })
-        }
-        return result
-    }
+    readonly property bool selectedReachable: !!selectedDevice && !!selectedDevice.reachable
 
     Connections {
         target: bridge
         function onDevicesChanged() {
-            if (root.page !== "devices" && !root.deviceExists(root.selectedDeviceId)) {
-                root.page = "devices"
+            if (root.selectedDeviceId.length > 0
+                    && !root.deviceExists(root.selectedDeviceId)) {
                 root.selectedDeviceId = ""
             }
         }
@@ -250,20 +173,8 @@ Window {
         toastTimer.restart()
     }
 
-    function openDevice(deviceId) {
-        root.selectedDeviceId = deviceId
-        root.page = "device"
-    }
-
-    function goBack() {
-        if (root.page === "devices")
-            return
-        if (root.page === "device") {
-            root.selectedDeviceId = ""
-            root.page = "devices"
-        } else {
-            root.page = "device"
-        }
+    function toggleDevice(deviceId) {
+        root.selectedDeviceId = root.selectedDeviceId === deviceId ? "" : deviceId
     }
 
     function openShareFileDialog() {
@@ -284,43 +195,6 @@ Window {
             return
         remoteInputWindow.openFor(root.selectedDevice.deviceId, root.selectedDevice.name,
                                   root.selectedDevice.remoteInputActive)
-    }
-
-    function openMedia() {
-        root.page = "media"
-        if (root.selectedDevice)
-            bridge.requestRemoteMedia(root.selectedDevice.deviceId)
-    }
-
-    function runDeviceAction(action) {
-        if (!action || !root.selectedReachable || !root.selectedDevice)
-            return
-        switch (action.action) {
-        case "ping":
-            bridge.ping(root.selectedDevice.deviceId, root.selectedDevice.name)
-            break
-        case "ring":
-            bridge.ring(root.selectedDevice.deviceId, root.selectedDevice.name)
-            break
-        case "share":
-            root.page = "share"
-            break
-        case "clipboard":
-            bridge.sendClipboard(root.selectedDevice.deviceId)
-            break
-        case "files":
-            bridge.browseFiles(root.selectedDevice.deviceId)
-            break
-        case "commands":
-            root.page = "commands"
-            break
-        case "media":
-            openMedia()
-            break
-        case "remoteInput":
-            openRemoteInput()
-            break
-        }
     }
 
     // ---- DTK 小组件外观 ----
@@ -350,16 +224,6 @@ Window {
         onTriggered: root.loadPlacement()
     }
 
-    Timer {
-        interval: 7000
-        running: root.page === "media"
-        repeat: true
-        onTriggered: {
-            if (root.page === "media" && root.selectedDevice)
-                bridge.requestRemoteMedia(root.selectedDevice.deviceId)
-        }
-    }
-
     Component.onCompleted: {
         if (root.managerManaged)
             loadPlacement()
@@ -379,18 +243,9 @@ Window {
             Layout.fillWidth: true
             spacing: 8
 
-            IconActionButton {
-                visible: root.page !== "devices"
-                iconName: "go-previous"
-                buttonSize: 28
-                iconSize: 16
-                Layout.alignment: Qt.AlignVCenter
-                onClicked: root.goBack()
-            }
-
             D.Label {
                 objectName: "titleLabel"
-                text: root.pageTitle
+                text: qsTr("ddeconnect")
                 font: D.DTK.fontManager.t4
                 color: root.primaryTextColor
                 textFormat: Text.PlainText
@@ -399,22 +254,13 @@ Window {
                 Layout.minimumWidth: 0
             }
 
-            DeviceStatus {
-                visible: root.page === "device" && !!root.selectedDevice
-                    && (root.selectedDevice.hasBattery
-                        || (root.showNetwork && root.selectedDevice.hasNetwork))
-                device: root.selectedDevice
-                showNetwork: root.showNetwork
-                Layout.alignment: Qt.AlignVCenter
-            }
-
             D.Label {
                 text: qsTr("%1 台在线").arg(root.onlineCount)
                 font: D.DTK.fontManager.t9
                 color: root.primaryTextColor
                 opacity: 0.55
                 textFormat: Text.PlainText
-                visible: root.page === "devices" && bridge.available && bridge.devices.length > 0
+                visible: bridge.available && bridge.devices.length > 0
                 Layout.alignment: Qt.AlignVCenter
             }
         }
@@ -422,7 +268,7 @@ Window {
         ListView {
             id: deviceList
             objectName: "deviceList"
-            visible: root.page === "devices" && root.visibleDevices.length > 0
+            visible: root.visibleDevices.length > 0
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
@@ -430,122 +276,23 @@ Window {
             model: root.visibleDevices
             boundsBehavior: Flickable.StopAtBounds
 
-            delegate: Rectangle {
-                id: card
+            delegate: DevicePanel {
                 required property var modelData
                 width: ListView.view.width
-                height: 76
-                color: "transparent"
-                radius: 12
-
-                readonly property bool hasBattery: card.modelData.hasBattery
-                readonly property bool hasNetwork: root.showNetwork && !!card.modelData.hasNetwork
-                readonly property bool hasInfo: card.hasBattery || card.hasNetwork
-
-                Rectangle {
-                    anchors.fill: parent
-                    radius: card.radius
-                    color: root.primaryTextColor
-                    opacity: cardMouse.pressed
-                        ? 0.16
-                        : (cardMouse.containsMouse
-                            ? (card.modelData.reachable ? 0.1 : 0.07)
-                            : (card.modelData.reachable ? 0.06 : 0.04))
-                }
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.margins: 12
-                    spacing: 12
-                    opacity: card.modelData.reachable ? 1 : 0.62
-
-                    Rectangle {
-                        Layout.preferredWidth: 36
-                        Layout.preferredHeight: 36
-                        Layout.alignment: Qt.AlignVCenter
-                        radius: 18
-                        color: card.modelData.reachable ? root.accentColor : root.offlineColor
-
-                        D.Label {
-                            anchors.centerIn: parent
-                            text: (card.modelData.name || "?").charAt(0).toUpperCase()
-                            color: "white"
-                            font: D.DTK.fontManager.t7
-                            textFormat: Text.PlainText
-                        }
-                    }
-
-                    ColumnLayout {
-                        Layout.fillWidth: true
-                        Layout.alignment: Qt.AlignVCenter
-                        spacing: 3
-
-                        RowLayout {
-                            Layout.fillWidth: true
-                            spacing: 6
-
-                            D.Label {
-                                text: card.modelData.name
-                                font: D.DTK.fontManager.t7
-                                color: root.primaryTextColor
-                                textFormat: Text.PlainText
-                                elide: Text.ElideRight
-                                Layout.fillWidth: true
-                                Layout.minimumWidth: 0
-                            }
-
-                            Rectangle {
-                                Layout.preferredWidth: 8
-                                Layout.preferredHeight: 8
-                                Layout.alignment: Qt.AlignVCenter
-                                radius: 4
-                                color: card.modelData.reachable ? root.onlineColor : root.offlineColor
-                            }
-
-                            D.Label {
-                                text: card.modelData.reachable ? qsTr("在线") : qsTr("离线")
-                                font: D.DTK.fontManager.t9
-                                color: root.primaryTextColor
-                                opacity: 0.62
-                                textFormat: Text.PlainText
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-                        }
-
-                        DeviceStatus {
-                            visible: card.hasInfo
-                            device: card.modelData
-                            showNetwork: root.showNetwork
-                            Layout.fillWidth: true
-                        }
-                    }
-
-                    Image {
-                        source: "image://ddeconnecticon/go-next"
-                        sourceSize.width: 16
-                        sourceSize.height: 16
-                        Layout.preferredWidth: 16
-                        Layout.preferredHeight: 16
-                        Layout.alignment: Qt.AlignVCenter
-                        fillMode: Image.PreserveAspectFit
-                        asynchronous: false
-                        smooth: true
-                        opacity: 0.45
-                    }
-                }
-
-                MouseArea {
-                    id: cardMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.openDevice(card.modelData.deviceId)
-                }
+                device: modelData
+                expanded: root.selectedDeviceId === modelData.deviceId
+                showNetwork: root.showNetwork
+                backend: bridge
+                onHeaderClicked: root.toggleDevice(modelData.deviceId)
+                onShareFileRequested: root.openShareFileDialog()
+                onShareTextRequested: root.openShareInput("text")
+                onShareLinkRequested: root.openShareInput("link")
+                onRemoteInputRequested: root.openRemoteInput()
             }
         }
 
         ColumnLayout {
-            visible: root.page === "devices" && root.visibleDevices.length === 0
+            visible: root.visibleDevices.length === 0
             Layout.fillWidth: true
             Layout.fillHeight: true
             spacing: 6
@@ -573,231 +320,6 @@ Window {
                 horizontalAlignment: Text.AlignHCenter
                 wrapMode: Text.Wrap
                 Layout.fillWidth: true
-            }
-
-            Item { Layout.fillHeight: true }
-        }
-
-        // ---- 设备展开页 ----
-        ColumnLayout {
-            visible: root.page === "device"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 6
-
-            D.Label {
-                visible: !!root.selectedDevice && !root.selectedReachable
-                text: qsTr("设备当前离线，以下操作暂不可用")
-                font: D.DTK.fontManager.t9
-                color: root.primaryTextColor
-                opacity: 0.65
-                textFormat: Text.PlainText
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-            }
-
-            ListView {
-                id: actionList
-                visible: root.deviceActions.length > 0
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: 2
-                model: root.deviceActions
-                boundsBehavior: Flickable.StopAtBounds
-
-                delegate: ActionRow {
-                    required property var modelData
-                    width: ListView.view.width
-                    iconName: modelData.iconName
-                    label: modelData.label
-                    detail: modelData.detail || ""
-                    showChevron: modelData.subpage || false
-                    interactive: root.selectedReachable
-                    onClicked: root.runDeviceAction(modelData)
-                }
-            }
-
-            D.Label {
-                visible: root.deviceActions.length === 0 && !!root.selectedDevice
-                text: qsTr("此设备没有可用的操作")
-                font: D.DTK.fontManager.t9
-                color: root.primaryTextColor
-                opacity: 0.55
-                textFormat: Text.PlainText
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
-
-        // ---- 分享二级页 ----
-        ColumnLayout {
-            visible: root.page === "share"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 2
-
-            D.Label {
-                text: qsTr("选择要分享的内容")
-                font: D.DTK.fontManager.t9
-                color: root.primaryTextColor
-                opacity: 0.55
-                textFormat: Text.PlainText
-                Layout.fillWidth: true
-                Layout.leftMargin: 10
-                Layout.bottomMargin: 4
-            }
-
-            ActionRow {
-                Layout.fillWidth: true
-                iconName: "document-send"
-                label: qsTr("分享文件")
-                interactive: root.selectedReachable
-                onClicked: root.openShareFileDialog()
-            }
-
-            ActionRow {
-                Layout.fillWidth: true
-                iconName: "edit-copy"
-                label: qsTr("分享文本")
-                interactive: root.selectedReachable
-                onClicked: root.openShareInput("text")
-            }
-
-            ActionRow {
-                Layout.fillWidth: true
-                iconName: "web-browser"
-                label: qsTr("分享链接")
-                interactive: root.selectedReachable
-                onClicked: root.openShareInput("link")
-            }
-        }
-
-        // ---- 远程命令二级页 ----
-        ColumnLayout {
-            visible: root.page === "commands"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 2
-
-            ListView {
-                visible: root.selectedCommands.length > 0
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                clip: true
-                spacing: 2
-                model: root.selectedCommands
-                boundsBehavior: Flickable.StopAtBounds
-
-                delegate: ActionRow {
-                    required property var modelData
-                    width: ListView.view.width
-                    iconName: "system-run"
-                    label: (modelData.name && modelData.name.length > 0)
-                        ? modelData.name : modelData.key
-                    interactive: root.selectedReachable
-                    onClicked: bridge.triggerRemoteCommand(root.selectedDeviceId, modelData.key)
-                }
-            }
-
-            D.Label {
-                visible: root.selectedCommands.length === 0
-                text: qsTr("此设备没有配置远程命令")
-                font: D.DTK.fontManager.t9
-                color: root.primaryTextColor
-                opacity: 0.55
-                textFormat: Text.PlainText
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                horizontalAlignment: Text.AlignHCenter
-                verticalAlignment: Text.AlignVCenter
-            }
-        }
-
-        // ---- 媒体二级页 ----
-        ColumnLayout {
-            visible: root.page === "media"
-            Layout.fillWidth: true
-            Layout.fillHeight: true
-            spacing: 8
-
-            Item { Layout.fillHeight: true }
-
-            D.Label {
-                visible: root.hasMediaPlayer
-                text: root.selectedMedia.title || ""
-                font: D.DTK.fontManager.t6
-                color: root.primaryTextColor
-                textFormat: Text.PlainText
-                elide: Text.ElideMiddle
-                wrapMode: Text.Wrap
-                horizontalAlignment: Text.AlignHCenter
-                Layout.fillWidth: true
-            }
-
-            D.Label {
-                visible: root.hasMediaPlayer
-                text: {
-                    var parts = []
-                    if (root.selectedMedia.artist)
-                        parts.push(root.selectedMedia.artist)
-                    if (root.selectedMedia.album)
-                        parts.push(root.selectedMedia.album)
-                    return parts.join(" · ")
-                }
-                font: D.DTK.fontManager.t9
-                color: root.primaryTextColor
-                opacity: 0.62
-                textFormat: Text.PlainText
-                elide: Text.ElideRight
-                horizontalAlignment: Text.AlignHCenter
-                Layout.fillWidth: true
-            }
-
-            D.Label {
-                visible: !root.hasMediaPlayer
-                text: qsTr("此设备没有正在播放的媒体")
-                font: D.DTK.fontManager.t9
-                color: root.primaryTextColor
-                opacity: 0.55
-                textFormat: Text.PlainText
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-
-            RowLayout {
-                visible: root.hasMediaPlayer
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 18
-
-                IconActionButton {
-                    iconName: "media-skip-backward"
-                    buttonSize: 42
-                    iconSize: 22
-                    enabled: root.selectedReachable
-                    onClicked: bridge.remoteMediaAction(root.selectedDeviceId, "Previous")
-                }
-
-                IconActionButton {
-                    iconName: (root.selectedMedia.isPlaying
-                        ? "media-playback-pause"
-                        : "media-playback-start")
-                    buttonSize: 54
-                    iconSize: 28
-                    enabled: root.selectedReachable
-                    onClicked: bridge.remoteMediaAction(root.selectedDeviceId, "PlayPause")
-                }
-
-                IconActionButton {
-                    iconName: "media-skip-forward"
-                    buttonSize: 42
-                    iconSize: 22
-                    enabled: root.selectedReachable
-                    onClicked: bridge.remoteMediaAction(root.selectedDeviceId, "Next")
-                }
             }
 
             Item { Layout.fillHeight: true }
