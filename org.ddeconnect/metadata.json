@@ -7,7 +7,7 @@
         "Category": "DesktopWidget",
         "Visibility": "Public",
         "Name": "ddeconnect",
-        "Description": "显示 ddeconnect 已配对设备的状态，并支持 Ping 和响铃",
+        "Description": "显示 ddeconnect 已配对设备，并在设备展开页提供设备操作",
         "Width": 400,
         "Height": 300,
         "MinWidth": 360,
