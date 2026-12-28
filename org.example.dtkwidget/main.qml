@@ -9,11 +9,10 @@ import QtQuick.Window
 import org.deepin.ds 1.0
 import org.deepin.dtk 1.0 as D
 
-Window {
+WidgetWindow {
     id: root
     width: 300
     height: 128
-    color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.WindowTransparentForInput | Qt.WindowDoesNotAcceptFocus
 
     readonly property bool isDark: D.DTK.themeType === D.ApplicationHelper.DarkType
@@ -25,7 +24,6 @@ Window {
     property bool showSeconds: true
     property int hourFormat: 0 // 0 = 24 小时制，1 = 12 小时制
     property string dateFormat: "M月d日"
-    property int windowRadius: 18
 
     // 宿主（管理器）以位置参数为本实例传入独立状态文件：
     //   dde-plugin-manager-instance=file:///.../<instance>.json
@@ -104,15 +102,6 @@ Window {
         }
     }
 
-    // ---- DTK 桌面小组件外观（HIG/行云：大圆角、轻阴影、毛玻璃） ----
-    D.DWindow.enabled: true
-    D.DWindow.windowRadius: root.windowRadius
-    D.DWindow.enableBlurWindow: true
-    D.DWindow.shadowOffset: Qt.point(0, 6)
-    D.DWindow.shadowColor: Qt.rgba(0, 0, 0, isDark ? 0.30 : 0.12)
-    D.DWindow.borderColor: Qt.rgba(0, 0, 0, isDark ? 0.7 : 0.1)
-    palette: D.DTK.palette
-
     // ---- 桌面背景层：左下角，不抢焦点、不拦输入（点击穿透） ----
     DLayerShellWindow.anchors: hasPlacement ? (DLayerShellWindow.AnchorTop | DLayerShellWindow.AnchorLeft)
                                             : (DLayerShellWindow.AnchorBottom | DLayerShellWindow.AnchorLeft)
@@ -140,11 +129,6 @@ Window {
     Component.onCompleted: {
         if (root.managerManaged)
             loadPlacement()
-    }
-
-    D.StyledBehindWindowBlur {
-        control: parent
-        anchors.fill: parent
     }
 
     RowLayout {

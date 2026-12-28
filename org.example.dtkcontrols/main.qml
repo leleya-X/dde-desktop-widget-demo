@@ -8,12 +8,11 @@ import QtQuick.Window
 import org.deepin.ds 1.0
 import org.deepin.dtk 1.0 as D
 
-Window {
+WidgetWindow {
     id: root
     objectName: "dtkControlsWidget"
     width: 360
     height: 320
-    color: "transparent"
     // 交互型小组件：允许按钮/开关接收鼠标，但不抢焦点。
     flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
 
@@ -96,15 +95,6 @@ Window {
         }
     }
 
-    // ---- DTK 桌面小组件外观 ----
-    D.DWindow.enabled: true
-    D.DWindow.windowRadius: 18
-    D.DWindow.enableBlurWindow: true
-    D.DWindow.shadowOffset: Qt.point(0, 6)
-    D.DWindow.shadowColor: Qt.rgba(0, 0, 0, root.darkMode ? 0.30 : 0.12)
-    D.DWindow.borderColor: Qt.rgba(0, 0, 0, root.darkMode ? 0.7 : 0.1)
-    palette: D.DTK.palette
-
     // 交互型小组件放在 LayerButtom：位于桌面图标/壁纸之上、普通应用窗口之下，
     // 这样按钮和开关可以接收点击。时钟等点击穿透组件仍使用 LayerBackground。
     DLayerShellWindow.anchors: hasPlacement ? (DLayerShellWindow.AnchorTop | DLayerShellWindow.AnchorLeft)
@@ -125,11 +115,6 @@ Window {
     Component.onCompleted: {
         if (root.managerManaged)
             loadPlacement()
-    }
-
-    D.StyledBehindWindowBlur {
-        control: parent
-        anchors.fill: parent
     }
 
     RowLayout {
@@ -237,34 +222,21 @@ Window {
     }
 
     // 独立面板窗口：能从组件窗口外展开，并接收自己的鼠标点击。
-    Window {
+    WidgetWindow {
         id: optionsPanelWindow
         objectName: "optionsPanelWindow"
         screen: root.screen
         width: root.width
         height: root.panelHeight
-        color: "transparent"
+        windowRadius: 16
         visible: root.managerManaged && root.panelOpen && root.hasPlacement
         flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
-
-        D.DWindow.enabled: true
-        D.DWindow.windowRadius: 16
-        D.DWindow.enableBlurWindow: true
-        D.DWindow.shadowOffset: Qt.point(0, 6)
-        D.DWindow.shadowColor: Qt.rgba(0, 0, 0, root.darkMode ? 0.30 : 0.12)
-        D.DWindow.borderColor: Qt.rgba(0, 0, 0, root.darkMode ? 0.7 : 0.1)
-        palette: D.DTK.palette
 
         DLayerShellWindow.anchors: DLayerShellWindow.AnchorTop | DLayerShellWindow.AnchorLeft
         DLayerShellWindow.layer: DLayerShellWindow.LayerButtom
         DLayerShellWindow.topMargin: root.panelTopMargin
         DLayerShellWindow.leftMargin: root.posX
         DLayerShellWindow.keyboardInteractivity: DLayerShellWindow.KeyboardInteractivityNone
-
-        D.StyledBehindWindowBlur {
-            control: parent
-            anchors.fill: parent
-        }
 
         ColumnLayout {
             anchors.fill: parent
