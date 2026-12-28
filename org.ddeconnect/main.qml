@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// DDE 桌面小组件：KDE Connect 设备状态
+// DDE 桌面小组件：ddeconnect 设备状态
 import QtQuick
 import QtQuick.Layouts
 import QtQuick.Window
@@ -47,7 +47,7 @@ Window {
     property real posY: -1
     readonly property bool hasPlacement: posX >= 0 && posY >= 0
 
-    KdeConnectBridge {
+    DdeConnectBridge {
         id: bridge
         active: root.managerManaged
         onActionMessage: (message, success) => root.showToast(message, success)
@@ -74,9 +74,9 @@ Window {
 
     readonly property string emptyTitle: {
         if (!bridge.ready)
-            return qsTr("正在查找 KDE Connect…")
+            return qsTr("正在查找 ddeconnect…")
         if (!bridge.available)
-            return qsTr("KDE Connect 未运行")
+            return qsTr("ddeconnect 未运行")
         if (bridge.devices.length === 0)
             return qsTr("还没有配对的设备")
         if (visibleDevices.length === 0)
@@ -86,11 +86,11 @@ Window {
 
     readonly property string emptyHint: {
         if (!bridge.ready)
-            return qsTr("正在连接 KDE Connect 的 D-Bus 服务")
+            return qsTr("正在连接 ddeconnect 的 D-Bus 服务")
         if (!bridge.available)
-            return qsTr("请先安装并启动 KDE Connect")
+            return qsTr("请先安装并启动 ddeconnect")
         if (bridge.devices.length === 0)
-            return qsTr("在 KDE Connect 中配对手机或平板后会自动显示")
+            return qsTr("在 ddeconnect 中配对手机或平板后会自动显示")
         if (visibleDevices.length === 0)
             return qsTr("在组件配置中开启“显示离线设备”即可查看")
         return ""
@@ -121,7 +121,7 @@ Window {
                     if (nx !== posX) posX = nx
                     if (ny !== posY) posY = ny
                 }
-                var config = p.config && p.config.kdeconnect ? p.config.kdeconnect : null
+                var config = p.config && p.config.ddeconnect ? p.config.ddeconnect : null
                 if (config && config.display) {
                     var display = config.display
                     if (typeof display.showOffline === "boolean")
@@ -197,7 +197,7 @@ Window {
 
             D.Label {
                 objectName: "titleLabel"
-                text: qsTr("KDE Connect")
+                text: qsTr("ddeconnect")
                 font: D.DTK.fontManager.t4
                 color: root.primaryTextColor
                 textFormat: Text.PlainText
