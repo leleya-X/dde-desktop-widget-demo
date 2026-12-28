@@ -3,15 +3,17 @@
 import QtQuick
 import QtQuick.Window
 import org.deepin.ds
+import org.deepin.dtk as D
 
 Window {
     id: root
     width: 300
     height: 200
-    color: "red"
+    color: isDark ? "green" : "red"
     flags: Qt.FramelessWindowHint | Qt.WindowDoesNotAcceptFocus
     visible: hostManaged
 
+    readonly property bool isDark: D.DTK.themeType === D.ApplicationHelper.DarkType
     property bool hostManaged: false
     property var hostState: ({})
     property real posX: -1
@@ -61,11 +63,29 @@ Window {
     DLayerShellWindow.leftMargin: hasPlacement ? posX : 40
     DLayerShellWindow.keyboardInteractivity: DLayerShellWindow.KeyboardInteractivityNone
 
-    Text {
-        anchors.centerIn: parent
-        text: "RED TEST"
-        color: "white"
-        font.pixelSize: 36
-        font.bold: true
+    Item {
+        anchors.fill: parent
+        visible: !root.isDark
+
+        D.BoxShadow {
+            anchors.centerIn: parent
+            width: 140
+            height: 140
+            hollow: true
+            cornerRadius: 0
+            spread: 0
+            shadowColor: Qt.rgba(0, 0, 0, 0.35)
+            shadowBlur: 24
+            shadowOffsetX: 0
+            shadowOffsetY: 8
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            width: 140
+            height: 140
+            radius: 0
+            color: Qt.rgba(1.0, 1.0, 0.0, 0.6)
+        }
     }
 }

@@ -1,5 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="600" height="360" viewBox="0 0 600 360">
   <rect width="600" height="360" fill="#ff0000"/>
-  <text x="300" y="195" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="54" font-weight="700" fill="#ffffff">RED TEST</text>
-  <text x="300" y="250" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="22" fill="#ffffff">org.example.reddemo</text>
+  <rect x="230" y="118" width="140" height="140" fill="#000000" opacity="0.28" filter="url(#blur)"/>
+  <rect x="230" y="110" width="140" height="140" fill="#ffff00" opacity="0.6"/>
+  <defs>
+    <filter id="blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <text x="300" y="330" text-anchor="middle" font-family="Noto Sans CJK SC, sans-serif" font-size="20" fill="#ffffff">org.example.reddemo</text>
 </svg>
