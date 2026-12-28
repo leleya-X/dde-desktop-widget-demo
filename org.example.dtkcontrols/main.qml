@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// 桌面 DTK 插件 Demo：亮暗模式开关 + 底部按钮展开的独立选项面板
+// 桌面 DTK 插件 Demo：系统亮暗主题跟随 + 底部按钮展开的独立选项面板
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -139,17 +139,14 @@ WidgetWindow {
             Layout.alignment: Qt.AlignVCenter
         }
 
-        D.Switch {
-            id: themeSwitch
-            objectName: "themeSwitch"
-            text: qsTr("暗色模式")
+        D.Label {
+            id: themeIndicator
+            objectName: "themeIndicator"
+            text: root.darkMode ? qsTr("系统暗色") : qsTr("系统亮色")
             font: D.DTK.fontManager.t8
-            checked: root.darkMode
+            color: D.DTK.palette.windowText
+            opacity: 0.65
             Layout.alignment: Qt.AlignVCenter
-            onCheckedChanged: {
-                D.ApplicationHelper.setPaletteType(checked ? D.ApplicationHelper.DarkType
-                                                           : D.ApplicationHelper.LightType)
-            }
         }
 
     }
@@ -208,7 +205,7 @@ WidgetWindow {
 
         D.Label {
             visible: root.showHint
-            text: qsTr("点击底部“选项”向外展开面板，演示单选、复选与亮暗模式切换。")
+            text: qsTr("点击底部“选项”向外展开面板；组件外观跟随系统亮暗主题。")
             font: D.DTK.fontManager.t9
             color: D.DTK.palette.windowText
             opacity: 0.65

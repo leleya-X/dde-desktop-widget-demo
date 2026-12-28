@@ -7,7 +7,7 @@
         "Category": "DesktopWidget",
         "Visibility": "Public",
         "Name": "控件演示",
-        "Description": "演示亮暗模式开关、可展开面板和演示选项",
+        "Description": "演示系统亮暗主题跟随、可展开面板和演示选项",
         "Width": 360,
         "Height": 320,
         "MinWidth": 320,
