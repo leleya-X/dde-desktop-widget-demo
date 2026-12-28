@@ -1,0 +1,17 @@
+{
+    "Plugin": {
+        "Version": "1.0",
+        "Id": "org.example.reddemo",
+        "Url": "main.qml",
+        "ContainmentType": "Panel",
+        "Category": "DesktopWidget",
+        "Visibility": "Public",
+        "Name": "红色测试",
+        "Description": "纯红底色测试小组件",
+        "Width": 300,
+        "Height": 200,
+        "MinWidth": 200,
+        "MinHeight": 120,
+        "Preview": "preview.svg"
+    }
+}
